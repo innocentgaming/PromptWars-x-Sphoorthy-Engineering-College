@@ -66,9 +66,25 @@ test.describe('ScamShield AI Landing & E2E Flow', () => {
     await expect(page.getByText(/Detected Indicators & Evidence/i)).toBeVisible();
     await expect(page.getByText(/1930/).first()).toBeVisible();
 
+    // Verify JSON export button triggers download cleanly
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: /Export JSON/i }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/scamshield-report-.*\.json/);
+
+    // Run a Website URL scan as well
+    await page.getByRole('link', { name: 'AI Scanner', exact: true }).click();
+    await page.getByRole('tab', { name: /Website URL/i }).click();
+    await page.getByLabel('Website URL to Inspect').fill('http://paypa1-security-check.xyz/login');
+    await page.getByRole('button', { name: 'Analyze Now' }).click();
+    await expect(page).toHaveURL(/\/analysis\//, { timeout: 15000 });
+    await expect(page.getByText(/CRITICAL RISK|HIGH RISK/i).first()).toBeVisible();
+
     await page.getByRole('link', { name: 'Scan History', exact: true }).click();
     await expect(page).toHaveURL(/\/history/);
     await expect(page.getByRole('table')).toBeVisible();
+    await page.getByLabel('Search scans').fill('paypa1');
+    await expect(page.getByText(/paypa1-security-check\.xyz/i).first()).toBeVisible();
 
     const nav = page.getByRole('navigation', { name: 'Primary navigation' });
     await nav.getByRole('link', { name: 'Security Reports', exact: true }).click();

@@ -112,9 +112,9 @@ async def run_detection_pipeline(
             if outcome.safety.is_safe and outcome.safety.normalized_url:
                 safe_urls_for_intel.append(outcome.safety.normalized_url)
 
-    # Layer 3: ML Classifier
+    # Layer 3: ML Classifier (offloaded to threadpool to avoid blocking the event loop)
     ml_input = combined_text if combined_text else (url or "")
-    ml_pred = get_ml_classifier().predict(ml_input)
+    ml_pred = await asyncio.to_thread(get_ml_classifier().predict, ml_input)
 
     # Layer 4: Threat Intelligence (only on SSRF-validated external URLs)
     intel_results = await query_threat_intelligence(safe_urls_for_intel)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import asyncio
 
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,12 +13,14 @@ from sqlalchemy import text
 from app.api import auth, dashboard, scans
 from app.core.config import get_settings
 from app.core.database import AsyncSessionLocal, init_db
+from app.detection.ml_classifier import get_ml_classifier
 from app.security.rate_limit import SecurityMiddleware
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     await init_db()
+    await asyncio.to_thread(get_ml_classifier().warmup)
     yield
 
 

@@ -109,3 +109,20 @@ def test_url_subdomain_spoofing_and_official_subdomain_allowlist() -> None:
         s.indicator_type in ("brand_in_non_official_domain", "domain_subdomain_spoofing")
         for s in official.signals
     )
+
+
+def test_ssrf_edge_cases_and_ml_warmup() -> None:
+    from app.detection.ml_classifier import get_ml_classifier
+
+    assert get_ml_classifier().warmup() is True
+    for bad in (
+        "",
+        "https://example.com/" + ("a" * 2050),
+        "https://example.com/has space",
+        "http://100.64.0.1/cgnat",
+        "http://224.0.0.1/multicast",
+        "http://0.0.0.0/unspecified",
+        "http://240.0.0.1/reserved",
+    ):
+        res = validate_url_safety(bad, resolve_dns=False)
+        assert not res.is_safe, f"Expected SSRF/validation block for {bad[:40]}"

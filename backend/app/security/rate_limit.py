@@ -121,7 +121,10 @@ class SecurityMiddleware(BaseHTTPMiddleware):
                 headers={"Retry-After": str(retry_after)},
             )
 
+        started_at = time.perf_counter()
         response = await call_next(request)
+        elapsed_ms = (time.perf_counter() - started_at) * 1000.0
+        response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.2f}"
 
         # 4. Security headers
         response.headers["X-Content-Type-Options"] = "nosniff"

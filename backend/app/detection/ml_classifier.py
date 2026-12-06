@@ -47,6 +47,10 @@ class ScamMLClassifier:
             self._loaded = True
             return self._binary_model is not None and self._category_model is not None
 
+    def warmup(self) -> bool:
+        """Preload serialized ML models so first-scan latency stays low."""
+        return self._ensure_loaded()
+
     def predict(self, text: str) -> MLPrediction:
         if not text or not text.strip():
             return MLPrediction(

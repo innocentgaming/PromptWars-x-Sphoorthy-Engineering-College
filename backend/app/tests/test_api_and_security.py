@@ -590,3 +590,61 @@ async def test_threat_intel_ttl_cache_avoids_duplicate_external_calls() -> None:
         assert mock_vt.await_count == 1
         assert mock_gsb.await_count == 1
     clear_threat_intel_cache()
+
+
+@pytest.mark.asyncio
+async def test_scan_history_filters_sorting_pagination_and_edge_errors() -> None:
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        reg = await client.post(
+            "/api/v1/auth/register",
+            json={"email": "filter@example.com", "full_name": "Filter User", "password": "StrongPassword!123"},
+        )
+        headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
+        assert "x-process-time-ms" in {k.lower() for k in reg.headers}
+
+        # Empty scan payload -> 422
+        empty_res = await client.post("/api/v1/scans", headers=headers, json={"scan_mode": "text", "content": "   "})
+        assert empty_res.status_code == 422
+
+        # Create 2 contrasting scans
+        await client.post(
+            "/api/v1/scans",
+            headers=headers,
+            json={"scan_mode": "text", "content": "Weekly engineering standup notes."},
+        )
+        await client.post(
+            "/api/v1/scans",
+            headers=headers,
+            json={"scan_mode": "url", "url": "http://paypa1-verify.xyz/login"},
+        )
+
+        # Filter + sort + pagination
+        filtered = await client.get(
+            "/api/v1/scans?scan_mode=url&search=paypa1&sort_by=risk_desc&date_from=2020-01-01&limit=5&offset=0",
+            headers=headers,
+        )
+        assert filtered.status_code == 200
+        assert filtered.json()["total"] == 1
+
+        asc_res = await client.get(
+            "/api/v1/scans?sort_by=date_asc&date_from=invalid-date",
+            headers=headers,
+        )
+        assert asc_res.status_code == 200
+        assert asc_res.json()["total"] == 2
+
+        # 404 on missing scan detail / delete / report scan_id
+        assert (await client.get("/api/v1/scans/missing-scan-id", headers=headers)).status_code == 404
+        assert (await client.delete("/api/v1/scans/missing-scan-id", headers=headers)).status_code == 404
+        bad_rep = await client.post(
+            "/api/v1/reports",
+            headers=headers,
+            json={"scan_id": "missing-scan-id", "report_type": "false_positive", "notes": "Test note"},
+        )
+        assert bad_rep.status_code == 404
+
+        ti_status = await client.get("/api/v1/threat-intel/status", headers=headers)
+        assert ti_status.status_code == 200
+        assert "providers" in ti_status.json()
+        assert "recent_lookups" in ti_status.json()
