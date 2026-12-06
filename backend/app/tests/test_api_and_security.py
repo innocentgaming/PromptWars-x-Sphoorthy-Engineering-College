@@ -648,3 +648,54 @@ async def test_scan_history_filters_sorting_pagination_and_edge_errors() -> None
         assert ti_status.status_code == 200
         assert "providers" in ti_status.json()
         assert "recent_lookups" in ti_status.json()
+
+
+@pytest.mark.asyncio
+async def test_security_hardening_csrf_referer_sec_fetch_cache_and_password_session_revocation() -> None:
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        reg = await client.post(
+            "/api/v1/auth/register",
+            json={"email": "sec2@example.com", "full_name": "Sec Hardened", "password": "StrongPassword!123"},
+        )
+        token1 = reg.json()["access_token"]
+        headers1 = {"Authorization": f"Bearer {token1}"}
+
+        login2 = await client.post(
+            "/api/v1/auth/login",
+            json={"email": "sec2@example.com", "password": "StrongPassword!123"},
+        )
+        token2 = login2.json()["access_token"]
+        headers2 = {"Authorization": f"Bearer {token2}"}
+
+        # Cache-Control: no-store on API endpoints
+        me_res = await client.get("/api/v1/auth/me", headers=headers2)
+        assert me_res.status_code == 200
+        assert "no-store" in me_res.headers.get("cache-control", "")
+
+        # Password change on Session 2 must immediately revoke Session 1
+        chg = await client.post(
+            "/api/v1/auth/change-password",
+            headers=headers2,
+            json={"current_password": "StrongPassword!123", "new_password": "EvenStrongerPass!999"},
+        )
+        assert chg.status_code == 200
+        assert (await client.get("/api/v1/auth/me", headers=headers1)).status_code == 401
+        assert (await client.get("/api/v1/auth/me", headers=headers2)).status_code == 200
+
+        # Cookie-auth CSRF protections: Sec-Fetch-Site: cross-site and Referer mismatch
+        csrf_sec_fetch = await client.post(
+            "/api/v1/scans",
+            cookies={"access_token": token2},
+            headers={"Sec-Fetch-Site": "cross-site"},
+            json={"scan_mode": "text", "content": "csrf check"},
+        )
+        assert csrf_sec_fetch.status_code == 403
+
+        csrf_referer = await client.post(
+            "/api/v1/scans",
+            cookies={"access_token": token2},
+            headers={"Referer": "https://evil.example/form"},
+            json={"scan_mode": "text", "content": "csrf check"},
+        )
+        assert csrf_referer.status_code == 403

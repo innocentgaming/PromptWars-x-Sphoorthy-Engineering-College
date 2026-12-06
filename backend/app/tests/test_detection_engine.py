@@ -123,6 +123,11 @@ def test_ssrf_edge_cases_and_ml_warmup() -> None:
         "http://224.0.0.1/multicast",
         "http://0.0.0.0/unspecified",
         "http://240.0.0.1/reserved",
+        "http://[::1]/admin",
+        "http://[fe80::1]/",
+        "http://[fc00::1]/",
+        "http://[fec0::1]/",
+        "http://localhost./admin",
     ):
         res = validate_url_safety(bad, resolve_dns=False)
         assert not res.is_safe, f"Expected SSRF/validation block for {bad[:40]}"

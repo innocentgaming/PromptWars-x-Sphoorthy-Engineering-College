@@ -104,9 +104,13 @@ async def run_detection_pipeline(
 
     safe_urls_for_intel: list[str] = []
     if unique_urls:
-        outcomes = await asyncio.gather(
-            *(asyncio.to_thread(analyze_url, u, resolve_dns) for u in unique_urls)
-        )
+        async def _bounded_analyze(target_url: str):
+            try:
+                return await asyncio.wait_for(asyncio.to_thread(analyze_url, target_url, resolve_dns), timeout=3.0)
+            except TimeoutError:
+                return await asyncio.to_thread(analyze_url, target_url, False)
+
+        outcomes = await asyncio.gather(*(_bounded_analyze(u) for u in unique_urls))
         for outcome in outcomes:
             signals.extend(outcome.signals)
             if outcome.safety.is_safe and outcome.safety.normalized_url:

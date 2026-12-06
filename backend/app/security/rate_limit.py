@@ -7,6 +7,7 @@ from __future__ import annotations
 import threading
 import time
 from collections import defaultdict, deque
+from urllib.parse import urlparse
 
 from fastapi import HTTPException, Request, status
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -85,17 +86,36 @@ class SecurityMiddleware(BaseHTTPMiddleware):
                     content={"detail": "Request payload exceeds maximum allowed size."},
                 )
 
-        # 2. CSRF Origin verification for cookie-authenticated mutating requests
+        # 2. CSRF Origin / Referer / Sec-Fetch-Site verification for cookie-authenticated mutating requests
         if (
             request.method in ("POST", "PUT", "PATCH", "DELETE")
             and "access_token" in request.cookies
             and not request.headers.get("authorization")
         ):
+            sec_fetch_site = (request.headers.get("sec-fetch-site") or "").lower()
+            if sec_fetch_site == "cross-site":
+                return JSONResponse(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    content={"detail": "Cross-site request blocked (CSRF Sec-Fetch-Site)."},
+                )
+
             origin = request.headers.get("origin")
-            if origin and origin not in settings.cors_origins_list:
+            referer = request.headers.get("referer")
+            request_origin = origin
+            if not request_origin and referer:
+                parsed_ref = urlparse(referer)
+                if parsed_ref.scheme and parsed_ref.netloc:
+                    request_origin = f"{parsed_ref.scheme}://{parsed_ref.netloc}"
+
+            if request_origin and request_origin not in settings.cors_origins_list:
                 return JSONResponse(
                     status_code=status.HTTP_403_FORBIDDEN,
                     content={"detail": "Cross-site request blocked (CSRF Origin mismatch)."},
+                )
+            if settings.APP_ENV == "production" and not request_origin:
+                return JSONResponse(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    content={"detail": "Cross-site request blocked (missing Origin/Referer)."},
                 )
 
         # 3. Auth brute-force rate limit on login/register + global per-IP rate limit
@@ -133,6 +153,9 @@ class SecurityMiddleware(BaseHTTPMiddleware):
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
         response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none';"
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store, max-age=0"
+            response.headers["Pragma"] = "no-cache"
         if settings.COOKIE_SECURE:
             response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         return response

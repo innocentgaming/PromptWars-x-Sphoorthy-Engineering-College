@@ -63,6 +63,8 @@ def _is_forbidden_ip(ip_str: str) -> str | None:
         return "Private network IP addresses are blocked (SSRF protection)"
     if ip_obj.is_link_local:
         return "Link-local / cloud metadata IP addresses are blocked (SSRF protection)"
+    if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.is_site_local:
+        return "IPv6 site-local addresses are blocked (SSRF protection)"
     if ip_obj.is_multicast:
         return "Multicast IP addresses are blocked"
     if ip_obj.is_reserved:

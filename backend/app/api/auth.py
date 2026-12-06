@@ -254,6 +254,21 @@ async def change_password(
     if not verify_password(payload.current_password, current_user.hashed_password):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Current password is incorrect")
     current_user.hashed_password = hash_password(payload.new_password)
+
+    # Revoke all other active sessions so stolen tokens cannot survive a password change
+    current_jti = getattr(request.state, "token_jti", None)
+    other_sessions = (
+        await db.execute(
+            select(UserSession).where(
+                UserSession.user_id == current_user.id,
+                UserSession.revoked == False,  # noqa: E712
+                UserSession.token_jti != (current_jti or ""),
+            )
+        )
+    ).scalars().all()
+    for sess in other_sessions:
+        sess.revoked = True
+
     await log_audit_event(
         db,
         action="user.password_changed",
@@ -261,6 +276,7 @@ async def change_password(
         resource_id=current_user.id,
         user_id=current_user.id,
         client_ip=request.client.host if request.client else None,
+        details={"revoked_other_sessions": len(other_sessions)},
     )
     await db.commit()
     return {"message": "Password updated successfully."}
