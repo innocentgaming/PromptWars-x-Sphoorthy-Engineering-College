@@ -6,6 +6,7 @@ import type { ScanHistoryItem } from '../types/api';
 import { RiskBadge } from '../components/RiskBadge';
 import { PageHeader } from '../components/PageHeader';
 import { EmptyState } from '../components/EmptyState';
+import { PageLoading } from '../components/PageState';
 import { downloadCsv } from '../utils/export';
 
 const PAGE_SIZE = 15;
@@ -176,7 +177,9 @@ export function HistoryPage() {
 
       <div className="surface-card rounded-xl overflow-hidden">
         {loading ? (
-          <p className="p-6 text-sm text-[var(--text-secondary)]">Loading scan history...</p>
+          <div className="p-4">
+            <PageLoading label="Loading scan history" />
+          </div>
         ) : items.length === 0 ? (
           <EmptyState
             icon={History}

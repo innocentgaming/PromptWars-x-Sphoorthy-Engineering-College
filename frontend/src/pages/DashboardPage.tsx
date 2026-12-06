@@ -28,6 +28,7 @@ import { RiskBadge } from '../components/RiskBadge';
 import { PageHeader } from '../components/PageHeader';
 import { StatCard } from '../components/StatCard';
 import { EmptyState } from '../components/EmptyState';
+import { ErrorAlert, PageLoading } from '../components/PageState';
 
 const RISK_COLORS: Record<string, string> = {
   Low: '#10b981',
@@ -57,25 +58,10 @@ export function DashboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) {
-    return (
-      <div className="space-y-6" aria-busy="true" aria-label="Loading dashboard">
-        <div className="h-14 w-72 rounded-xl bg-[var(--bg-muted)] animate-pulse" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-32 rounded-xl bg-[var(--bg-muted)] animate-pulse" />
-          ))}
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <PageLoading label="Loading dashboard" />;
 
   if (error || !stats) {
-    return (
-      <div role="alert" className="p-4 rounded-xl bg-rose-500/12 border border-rose-500/30 text-rose-500 text-sm">
-        {error || 'Dashboard unavailable'}
-      </div>
-    );
+    return <ErrorAlert message={error || 'Dashboard unavailable'} />;
   }
 
   const riskChartData = Object.entries(stats.risk_distribution).map(([name, value]) => ({

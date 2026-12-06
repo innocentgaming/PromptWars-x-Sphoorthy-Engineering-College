@@ -16,6 +16,7 @@ import { api } from '../services/api';
 import type { ScanAnalysisResponse } from '../types/api';
 import { RiskBadge } from '../components/RiskBadge';
 import { RiskGauge } from '../components/RiskGauge';
+import { PageLoading } from '../components/PageState';
 import { downloadTextFile } from '../utils/export';
 
 export function ResultsPage() {
@@ -38,13 +39,7 @@ export function ResultsPage() {
       .finally(() => setLoading(false));
   }, [scanId, initial]);
 
-  if (loading) {
-    return (
-      <div className="p-8 text-center text-sm text-[var(--text-secondary)]" aria-busy="true">
-        Loading analysis report...
-      </div>
-    );
-  }
+  if (loading) return <PageLoading label="Loading analysis report" />;
 
   if (error || !result) {
     return (
