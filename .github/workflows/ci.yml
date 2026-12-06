@@ -9,6 +9,16 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
     defaults:
       run:
         working-directory: backend
@@ -28,6 +38,8 @@ jobs:
       - name: Dependency vulnerability scan
         run: pip-audit -r requirements.txt
       - name: Run Pytest with Coverage
+        env:
+          REDIS_URL: redis://localhost:6379/0
         run: pytest -v --cov=app --cov-report=term-missing
       - name: Verify ML Evaluation
         working-directory: .

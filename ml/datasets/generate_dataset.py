@@ -26,6 +26,12 @@ TEMPLATES: dict[str, list[str]] = {
         "We noticed suspicious login attempts on your {org} profile. Confirm your account ownership at {url} using your registered details.",
         "Your {org} parcel #PKG{num} could not be delivered due to an incomplete address. Pay the {amount} redelivery fee at {url}.",
         "Important tax refund notification from {org}: You are eligible for {amount}. Submit your bank details at {url} before midnight.",
+        "Your {org} wallet or toll tag has been suspended due to expired KYC. Reactivate immediately at {url} to avoid penalty.",
+        "Courier Notice: Shipment #{num} is held at customs. Pay {amount} clearance fee at {url} to release your parcel.",
+        "Cloud Mail Alert: Your {org} inbox reached its storage limit and incoming mail is queued. Re-authenticate at {url}.",
+        "New {org} Premium Update available! Click {url} to unlock exclusive features before midnight.",
+        "Important {org} KYC Notice: Upload your ID proof and selfie at {url} within {hours} hours to prevent account restriction.",
+        "Payment Declined: Your {org} membership renewal failed. Update billing details at {url} to restore access.",
     ],
     "credential_theft": [
         "Hi, IT Helpdesk here. We are migrating {org} SSO today. Please reply with your current password and MFA backup code or log in at {url}.",

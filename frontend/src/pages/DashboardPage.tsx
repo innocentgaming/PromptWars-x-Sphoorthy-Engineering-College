@@ -14,7 +14,7 @@ import { RiskBadge } from '../components/RiskBadge';
 import { PageHeader } from '../components/PageHeader';
 import { StatCard } from '../components/StatCard';
 import { EmptyState } from '../components/EmptyState';
-import { ErrorAlert, PageLoading } from '../components/PageState';
+import { ErrorAlert } from '../components/PageState';
 
 const DashboardCharts = React.lazy(() =>
   import('../components/DashboardCharts').then((m) => ({ default: m.DashboardCharts }))
@@ -33,7 +33,27 @@ export function DashboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <PageLoading label="Loading dashboard" />;
+  if (loading) {
+    return (
+      <div className="space-y-6" aria-busy="true" aria-label="Loading dashboard">
+        <PageHeader
+          eyebrow="Security Operations"
+          title="Security Dashboard"
+          description="Real-time telemetry across your scanned messages, URLs, emails, and detection engine layers."
+        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="surface-card rounded-xl p-5 h-28 animate-pulse bg-[var(--bg-muted)]/30" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="surface-card rounded-xl p-5 h-76 animate-pulse bg-[var(--bg-muted)]/30" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   if (error || !stats) {
     return <ErrorAlert message={error || 'Dashboard unavailable'} />;
