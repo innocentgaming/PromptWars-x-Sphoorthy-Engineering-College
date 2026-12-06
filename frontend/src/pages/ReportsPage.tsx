@@ -6,6 +6,7 @@ import type { ScanHistoryItem, UserReport } from '../types/api';
 import { PageHeader } from '../components/PageHeader';
 import { RiskBadge } from '../components/RiskBadge';
 import { EmptyState } from '../components/EmptyState';
+import { PageLoading } from '../components/PageState';
 import { useToast } from '../hooks/useToast';
 import { downloadCsv } from '../utils/export';
 
@@ -40,7 +41,7 @@ export function ReportsPage() {
     showToast('Report summary copied to clipboard', 'success');
   };
 
-  if (loading) return <p className="p-6 text-sm text-[var(--text-secondary)]">Loading security reports...</p>;
+  if (loading) return <PageLoading label="Loading security reports" />;
 
   return (
     <div className="space-y-6">

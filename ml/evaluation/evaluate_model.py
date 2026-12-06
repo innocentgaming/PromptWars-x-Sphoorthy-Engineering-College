@@ -7,9 +7,9 @@ Reports Precision, Recall, F1, FPR, FNR, Brier Score, and per-category metrics.
 
 from __future__ import annotations
 
-import csv
 import json
 from pathlib import Path
+import sys
 
 import joblib
 from sklearn.metrics import (
@@ -22,16 +22,8 @@ from sklearn.metrics import (
     recall_score,
 )
 
-
-def load_split(csv_path: Path) -> tuple[list[str], list[str], list[int]]:
-    texts, categories, labels = [], [], []
-    with csv_path.open("r", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            texts.append(row["text"])
-            categories.append(row["category"])
-            labels.append(int(row["is_scam"]))
-    return texts, categories, labels
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import load_split  # noqa: E402
 
 
 def evaluate_split(

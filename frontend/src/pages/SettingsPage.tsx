@@ -7,6 +7,7 @@ import { useTheme } from '../hooks/useTheme';
 import { useToast } from '../hooks/useToast';
 import type { SessionInfo, UserSettings } from '../types/api';
 import { PageHeader } from '../components/PageHeader';
+import { PageLoading } from '../components/PageState';
 import { downloadTextFile } from '../utils/export';
 
 export function SettingsPage() {
@@ -83,7 +84,7 @@ export function SettingsPage() {
     navigate('/');
   };
 
-  if (loading) return <p className="p-6 text-sm text-[var(--text-secondary)]">Loading settings...</p>;
+  if (loading) return <PageLoading label="Loading settings" />;
 
   return (
     <div className="max-w-3xl space-y-6">

@@ -4,6 +4,7 @@ import { api } from '../services/api';
 import type { AdminOverview } from '../types/api';
 import { PageHeader } from '../components/PageHeader';
 import { StatCard } from '../components/StatCard';
+import { ErrorAlert, PageLoading } from '../components/PageState';
 import { useToast } from '../hooks/useToast';
 
 export function AdminPage() {
@@ -35,15 +36,9 @@ export function AdminPage() {
     }
   };
 
-  if (error) {
-    return (
-      <div role="alert" className="p-5 rounded-xl bg-rose-500/12 border border-rose-500/30 text-rose-500 text-sm">
-        {error}
-      </div>
-    );
-  }
+  if (error) return <ErrorAlert message={error} />;
 
-  if (!data) return <p className="p-6 text-sm text-[var(--text-secondary)]">Loading admin console...</p>;
+  if (!data) return <PageLoading label="Loading admin console" />;
 
   const stressMetrics = (data.model_metrics as { unseen_stress_test?: { binary_metrics?: Record<string, number>; category_accuracy?: number } })?.unseen_stress_test;
 

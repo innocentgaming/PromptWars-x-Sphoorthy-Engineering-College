@@ -3,6 +3,7 @@ import { Activity, ShieldCheck } from 'lucide-react';
 import { api } from '../services/api';
 import { PageHeader } from '../components/PageHeader';
 import { EmptyState } from '../components/EmptyState';
+import { PageLoading } from '../components/PageState';
 
 export function ThreatIntelPage() {
   const [data, setData] = useState<{
@@ -18,7 +19,7 @@ export function ThreatIntelPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <p className="p-6 text-sm text-[var(--text-secondary)]">Loading threat intelligence...</p>;
+  if (loading) return <PageLoading label="Loading threat intelligence" />;
 
   return (
     <div className="space-y-6">

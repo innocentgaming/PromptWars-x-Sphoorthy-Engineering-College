@@ -10,8 +10,8 @@ Feature engineering:
 
 from __future__ import annotations
 
-import csv
 from pathlib import Path
+import sys
 
 import joblib
 from sklearn.calibration import CalibratedClassifierCV
@@ -19,16 +19,8 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import FeatureUnion, Pipeline
 
-
-def load_split(csv_path: Path) -> tuple[list[str], list[str], list[int]]:
-    texts, categories, labels = [], [], []
-    with csv_path.open("r", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            texts.append(row["text"])
-            categories.append(row["category"])
-            labels.append(int(row["is_scam"]))
-    return texts, categories, labels
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import load_split  # noqa: E402
 
 
 def _build_features() -> FeatureUnion:
