@@ -68,6 +68,10 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_secrets(self) -> Settings:
+        if self.DATABASE_URL.startswith("postgres://"):
+            object.__setattr__(self, "DATABASE_URL", self.DATABASE_URL.replace("postgres://", "postgresql+asyncpg://", 1))
+        elif self.DATABASE_URL.startswith("postgresql://"):
+            object.__setattr__(self, "DATABASE_URL", self.DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://", 1))
         if self.APP_ENV.lower() == "production":
             if self.JWT_SECRET_KEY == _DEV_JWT_DEFAULT or "change_this" in self.JWT_SECRET_KEY.lower():
                 raise ValueError("Insecure JWT_SECRET_KEY is not allowed when APP_ENV=production")
