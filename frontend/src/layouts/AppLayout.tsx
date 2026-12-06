@@ -142,6 +142,15 @@ export function AppLayout() {
         <div className="flex items-center gap-2">
           <button
             type="button"
+            onClick={handleLogout}
+            aria-label="Logout"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] hover:bg-rose-500/10 hover:text-rose-500 hover:border-rose-500/30 text-xs font-semibold text-[var(--text-secondary)] transition-colors"
+          >
+            <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Logout</span>
+          </button>
+          <button
+            type="button"
             onClick={toggleTheme}
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
             className="p-2 rounded-lg border border-[var(--border-subtle)] hover:bg-[var(--bg-muted)]"
@@ -270,6 +279,16 @@ export function AppLayout() {
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>New Scan</span>
             </Link>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Logout from header"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] hover:bg-rose-500/10 hover:text-rose-500 hover:border-rose-500/30 text-xs font-semibold text-[var(--text-secondary)] transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Logout</span>
+            </button>
           </div>
         </header>
 
