@@ -23,7 +23,7 @@ from app.detection.ml_classifier import MLPrediction, get_ml_classifier
 from app.detection.rules import DetectionSignal, run_rule_detection
 from app.detection.safety_advisor import SafetyGuidance, build_safety_guidance
 from app.detection.scoring import RiskScoreResult, compute_risk_score
-from app.detection.url_analyzer import analyze_url, extract_urls
+from app.detection.url_analyzer import async_analyze_url, extract_urls
 from app.intelligence.threat_intel import ThreatIntelResult, query_threat_intelligence
 from app.security.sanitizer import detect_prompt_injection, sanitize_text
 
@@ -56,6 +56,9 @@ async def run_detection_pipeline(
     resolve_dns: bool = True,
 ) -> FullAnalysisResult:
     settings = get_settings()
+    raw_combined = "\n".join(p for p in [subject or "", content or ""] if p).strip()
+    injection_hits = detect_prompt_injection(raw_combined[: settings.MAX_SCAN_TEXT_LENGTH])
+
     clean_content = sanitize_text(content, max_length=settings.MAX_SCAN_TEXT_LENGTH)
     clean_subject = sanitize_text(subject, max_length=500)
     clean_sender_email = sanitize_text(sender_email, max_length=320)
@@ -63,7 +66,6 @@ async def run_detection_pipeline(
     clean_headers = sanitize_text(headers_text, max_length=8000)
 
     combined_text = "\n".join(p for p in [clean_subject, clean_content] if p).strip()
-    injection_hits = detect_prompt_injection(combined_text)
 
     # Layer 1: Rules & sender anomalies
     signals: list[DetectionSignal] = run_rule_detection(
@@ -104,13 +106,7 @@ async def run_detection_pipeline(
 
     safe_urls_for_intel: list[str] = []
     if unique_urls:
-        async def _bounded_analyze(target_url: str):
-            try:
-                return await asyncio.wait_for(asyncio.to_thread(analyze_url, target_url, resolve_dns), timeout=3.0)
-            except TimeoutError:
-                return await asyncio.to_thread(analyze_url, target_url, False)
-
-        outcomes = await asyncio.gather(*(_bounded_analyze(u) for u in unique_urls))
+        outcomes = await asyncio.gather(*(async_analyze_url(u, resolve_dns) for u in unique_urls))
         for outcome in outcomes:
             signals.extend(outcome.signals)
             if outcome.safety.is_safe and outcome.safety.normalized_url:

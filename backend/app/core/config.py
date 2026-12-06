@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite+aiosqlite:///./scamshield_dev.db"
 
     # Rate Limiting & Input Limits
+    REDIS_URL: str = ""
     RATE_LIMIT_PER_MINUTE: int = 120
     SCAN_RATE_LIMIT_PER_MINUTE: int = 30
     AUTH_RATE_LIMIT_PER_MINUTE: int = 15

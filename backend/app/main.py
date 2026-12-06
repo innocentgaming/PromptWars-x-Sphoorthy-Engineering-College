@@ -56,7 +56,24 @@ def create_app() -> FastAPI:
     async def health_check() -> dict[str, str]:
         async with AsyncSessionLocal() as session:
             await session.execute(text("SELECT 1"))
-        return {"status": "healthy", "database": "connected", "service": settings.APP_NAME}
+        ml_ready = get_ml_classifier().warmup()
+        return {
+            "status": "healthy",
+            "database": "connected",
+            "ml_models": "loaded" if ml_ready else "unavailable",
+            "service": settings.APP_NAME,
+        }
+
+    @app.get("/ready", tags=["System"])
+    async def readiness_check() -> dict[str, str]:
+        async with AsyncSessionLocal() as session:
+            await session.execute(text("SELECT 1"))
+        ml_ready = await asyncio.to_thread(get_ml_classifier().warmup)
+        return {
+            "status": "ready" if ml_ready else "degraded",
+            "database": "connected",
+            "ml_models": "loaded" if ml_ready else "unavailable",
+        }
 
     prefix = settings.API_V1_PREFIX
     app.include_router(auth.router, prefix=prefix)

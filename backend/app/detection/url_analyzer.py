@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from urllib.parse import urlparse
 
 from app.detection.rules import DetectionSignal
-from app.security.ssrf import URLSafetyResult, validate_url_safety
+from app.security.ssrf import URLSafetyResult, async_validate_url_safety, validate_url_safety
 
 URL_EXTRACT_REGEX = re.compile(
     r"(?:https?://|www\.)[^\s<>\"'\)\]]+",
@@ -94,6 +94,16 @@ class URLAnalysisOutcome:
 def analyze_url(raw_url: str, resolve_dns: bool = True) -> URLAnalysisOutcome:
     """Analyze a single URL for SSRF safety and phishing/scam characteristics."""
     safety = validate_url_safety(raw_url, resolve_dns=resolve_dns)
+    return _analyze_with_safety(raw_url, safety)
+
+
+async def async_analyze_url(raw_url: str, resolve_dns: bool = True, dns_timeout: float = 2.0) -> URLAnalysisOutcome:
+    """Async non-blocking URL analysis with bounded async DNS SSRF validation."""
+    safety = await async_validate_url_safety(raw_url, resolve_dns=resolve_dns, dns_timeout=dns_timeout)
+    return _analyze_with_safety(raw_url, safety)
+
+
+def _analyze_with_safety(raw_url: str, safety: URLSafetyResult) -> URLAnalysisOutcome:
     signals: list[DetectionSignal] = []
 
     if not safety.is_safe:

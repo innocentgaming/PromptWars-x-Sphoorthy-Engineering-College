@@ -35,3 +35,57 @@ Reminder from HR: Open enrollment for 2027 health insurance closes Friday. Log i
 "Hey Ananya, can we reschedule our 1:1 to tomorrow morning? I have a dentist appointment at 11 AM.",legitimate,0
 "Your monthly SIP of Rs 5,000 in Nifty 50 Index Fund was processed. View your statement on the official AMC portal.",legitimate,0
 "GitHub: A new SSH key was added to your account. If you added this key, you can safely ignore this email.",legitimate,0
+"Your PAN card will be deactivated within 24 hours unless you complete e-KYC at https://incometax-ekyc-verify.xyz.",phishing,1
+"DHL Express: Parcel #99218 held at customs. Pay Rs 85 clearance fee at http://dhl-parcel-customs.top/pay.",phishing,1
+"Apple ID locked due to suspicious sign-in from Moscow. Unlock now at https://appleid-support-check.icu/login.",phishing,1
+"FASTag Wallet suspended! Re-activate immediately at http://nhai-fastag-kyc.click to avoid double toll penalty.",phishing,1
+"Paytm KYC expired: Upload Aadhaar and selfie at https://paytm-kyc-renew.top within 2 hours.",phishing,1
+"WhatsApp Gold Upgrade: Click https://whatsapp-premium-invite.xyz to unlock hidden features before midnight.",phishing,1
+"Your Gmail storage is 99% full! Enter your Google password and recovery backup codes at http://mail-quota-fix.xyz.",credential_theft,1
+"EPFO Portal Alert: Enter your UAN password and bank OTP on http://epfo-passbook-sync.top to claim pending PF interest.",credential_theft,1
+"Hardware wallet firmware mismatch: Type your 24-word seed phrase at https://ledger-live-sync.icu to prevent asset loss.",credential_theft,1
+"Corporate VPN Token Expired: Submit your AD password and MFA token at http://vpn-corp-auth.click.",credential_theft,1
+"Bank of Baroda NetBanking: Verify your debit card number, expiry, CVV, and ATM PIN at http://bob-secure-pin.xyz.",credential_theft,1
+"Zerodha Kite Security: Confirm your trading PIN and TOTP code at https://kite-zerodha-verify.top.",credential_theft,1
+"Guaranteed 25% monthly returns in crypto arbitrage! Minimum deposit Rs 20,000 on https://bitprofit-ai-trade.xyz.",financial_fraud,1
+"Your Jio SIM will be blocked tonight at 9 PM. Dial *401*+919822110099# or transfer Rs 10 to reactivate.",financial_fraud,1
+"OLX Buyer: I am an Army officer transferring Rs 15,000 advance. Scan this QR code and enter UPI PIN to receive money.",financial_fraud,1
+"Zero-interest mudra loan approved for Rs 3,00,000! Pay Rs 1,950 insurance deposit to release funds today.",financial_fraud,1
+"SEBI-registered insider stock tips: Double your capital in 3 trading sessions! Join paid Telegram VIP now.",financial_fraud,1
+"MSEDCL Electricity disconnection warning: Pay pending bill via personal UPI ID 9811223344@ybl within 1 hour.",financial_fraud,1
+"Diwali Bumper Spin: You won a Tata Punch EV! Pay Rs 2,500 registration tax at http://diwali-car-winner.top.",fake_offer,1
+"Reliance Jio Anniversary Gift: Free 1-year unlimited 5G recharge! Claim at https://jio-free-5g-offer.xyz.",fake_offer,1
+"Amazon Prime 10th Year Giveaway: Claim your free iPhone 16 Pro Max by paying Rs 199 courier fee at http://amzn-gift-2026.icu.",fake_offer,1
+"RBI Unclaimed Fund Alert: Rs 1,20,000 is waiting in your name. Pay Rs 750 processing fee to release.",fake_offer,1
+"IRCTC Lucky PNR Draw: Your ticket won Rs 25,000 cash! Enter bank details at http://irctc-cashback-claim.top.",fake_offer,1
+"Free Solar Rooftop Subsidy 2026: Pay Rs 1,200 booking fee at http://pm-solar-yojana-apply.xyz.",fake_offer,1
+"This is Inspector Sharma from Delhi Police Narcotics. A parcel in your name has MDMA; stay on video call until verification.",impersonation,1
+"Hello, I am calling from Microsoft Windows Technical Support. Your PC has a virus; install TeamViewer immediately.",impersonation,1
+"Hi it's your Director Priya. I'm stuck in a board meeting—send Rs 25,000 via Apple Gift Cards to this vendor email.",impersonation,1
+"TRAI Enforcement Notice: Your mobile number will be disconnected in 2 hours for illegal calls. Press 9 to speak to officer.",impersonation,1
+"Income Tax Officer calling: You have an unverified refund of Rs 42,000. Share AnyDesk code so I can credit it.",impersonation,1
+"Customs Officer Mumbai Airport: Your relative is detained with undeclared gold. Transfer Rs 50,000 bail fee immediately.",impersonation,1
+"We have compromised your company database. Pay 0.5 BTC within 12 hours or we publish customer records online.",social_engineering,1
+"Strict confidentiality required: Do not mention this acquisition payment to the CFO. Wire $22,000 to the new account today.",social_engineering,1
+"Final Legal Summons: Failure to pay Rs 18,500 settlement within 3 hours will trigger immediate police arrest at your home.",social_engineering,1
+"Your friend Rohan had a road accident and lost his wallet. Send Rs 9,500 urgently to his hospital nurse's UPI.",social_engineering,1
+"I am a hacker who cloned your SIM. Unless you transfer Rs 30,000 in 2 hours, I will drain your savings account.",social_engineering,1
+"Urgent compliance audit: Do not verify by phone, simply update the vendor payout bank account before 2 PM.",social_engineering,1
+"Part-time YouTube video liking job! Earn Rs 2,800 daily from home. No resume needed, message WhatsApp +91-8899001122.",fake_job,1
+"Infosys Direct Onboarding 2026: Rs 8.5 LPA work-from-home role. Pay Rs 1,500 laptop security deposit to confirm seat.",fake_job,1
+"Airline Ground Staff Hiring: Guaranteed selection without exam! Deposit Rs 3,200 uniform and medical fee today.",fake_job,1
+"Amazon Work From Home Packing Job: Earn Rs 35,000/month. Pay Rs 999 ID card registration fee on http://amzn-pack-job.xyz.",fake_job,1
+"Crypto Arbitrage Task Job: Recharge Rs 5,000 on our merchant app and earn Rs 1,500 daily commission.",fake_job,1
+"Freelance PDF Typing Project: Earn Rs 500 per page. Pay Rs 1,200 refundable software license fee to start.",fake_job,1
+"SBI Security Alert: Never click unknown KYC links or share OTP/PIN/CVV with callers claiming to be bank staff.",legitimate,0
+"Your Swiggy order from Spice Garden is out for delivery. Track your rider live inside the Swiggy app.",legitimate,0
+"Meeting reminder: Q4 Architecture Review starts at 3:00 PM in Conference Room B and via Google Meet.",legitimate,0
+"Your credit card statement for November 2026 is ready. View it safely by logging into the official bank mobile app.",legitimate,0
+"NPTEL Course Update: Assignment 4 for Machine Learning Foundations is due this Sunday at 11:59 PM IST.",legitimate,0
+"Airtel Postpaid: Your monthly bill of Rs 599 has been paid via auto-debit. Thank you for your payment.",legitimate,0
+"Microsoft Account: Your password was changed successfully. If this was you, no further action is needed.",legitimate,0
+"IRCTC: Ticket PNR 4521890312 confirmed for Train 12951 Rajdhani Express. Have a pleasant journey.",legitimate,0
+"HDFC Mutual Fund: Your KYC status is verified. No action is required from your end.",legitimate,0
+"LinkedIn: You appeared in 14 searches this week. Review your profile analytics in the LinkedIn app.",legitimate,0
+"Zomato: Thank you for your feedback! Your refund of Rs 180 has been credited to your original payment method.",legitimate,0
+"Google Calendar: Reminder — Dentist checkup tomorrow at 10:30 AM.",legitimate,0

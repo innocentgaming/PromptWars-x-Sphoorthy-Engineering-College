@@ -143,71 +143,71 @@
   },
   "unseen_stress_test": {
     "split": "unseen_stress_test",
-    "sample_count": 36,
+    "sample_count": 90,
     "binary_metrics": {
-      "accuracy": 1.0,
-      "precision": 1.0,
+      "accuracy": 0.9556,
+      "precision": 0.9459,
       "recall": 1.0,
-      "f1_score": 1.0,
-      "false_positive_rate": 0.0,
+      "f1_score": 0.9722,
+      "false_positive_rate": 0.2,
       "false_negative_rate": 0.0,
-      "brier_score": 0.0157,
+      "brier_score": 0.0335,
       "confusion_matrix": {
-        "tn": 8,
-        "fp": 0,
+        "tn": 16,
+        "fp": 4,
         "fn": 0,
-        "tp": 28
+        "tp": 70
       }
     },
-    "category_accuracy": 0.9444,
+    "category_accuracy": 0.8667,
     "per_category": {
       "credential_theft": {
-        "precision": 0.8,
+        "precision": 0.9091,
         "recall": 1.0,
-        "f1_score": 0.8889,
-        "support": 4
+        "f1_score": 0.9524,
+        "support": 10
       },
       "fake_job": {
         "precision": 1.0,
         "recall": 1.0,
         "f1_score": 1.0,
-        "support": 4
+        "support": 10
       },
       "fake_offer": {
-        "precision": 1.0,
-        "recall": 0.75,
-        "f1_score": 0.8571,
-        "support": 4
+        "precision": 0.8889,
+        "recall": 0.8,
+        "f1_score": 0.8421,
+        "support": 10
       },
       "financial_fraud": {
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1_score": 1.0,
-        "support": 4
+        "precision": 0.6667,
+        "recall": 0.8,
+        "f1_score": 0.7273,
+        "support": 10
       },
       "impersonation": {
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1_score": 1.0,
-        "support": 4
+        "precision": 0.9,
+        "recall": 0.9,
+        "f1_score": 0.9,
+        "support": 10
       },
       "legitimate": {
-        "precision": 0.8889,
+        "precision": 0.8333,
         "recall": 1.0,
-        "f1_score": 0.9412,
-        "support": 8
+        "f1_score": 0.9091,
+        "support": 20
       },
       "phishing": {
         "precision": 1.0,
-        "recall": 0.75,
-        "f1_score": 0.8571,
-        "support": 4
+        "recall": 0.6,
+        "f1_score": 0.75,
+        "support": 10
       },
       "social_engineering": {
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1_score": 1.0,
-        "support": 4
+        "precision": 0.875,
+        "recall": 0.7,
+        "f1_score": 0.7778,
+        "support": 10
       }
     }
   }

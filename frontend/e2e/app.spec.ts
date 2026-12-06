@@ -45,8 +45,28 @@ test.describe('ScamShield AI Landing & E2E Flow', () => {
     expect(errors).toEqual([]);
   });
 
-  test('registers user, runs scan, views analysis, history, reports, and learn center', async ({ page }) => {
+  test('covers all 12 critical user journeys and negative auth checks', async ({ page }) => {
+    test.setTimeout(60000);
     const email = `e2e_${Date.now()}@example.com`;
+
+    // Negative check: invalid login shows error and protected route redirects
+    await page.goto('/dashboard');
+    await expect(page).toHaveURL(/\/login/);
+    await page.getByLabel('Email Address').fill('nonexistent@example.com');
+    await page.getByLabel(/^Password$/i).fill('WrongPassword!1');
+    await page.getByRole('button', { name: 'Sign In' }).click();
+    await expect(page.getByRole('alert')).toBeVisible();
+
+    // Forgot-password & verify-email routes render cleanly
+    await page.goto('/forgot-password');
+    await page.getByLabel('Email Address').fill(email);
+    await page.getByRole('button', { name: /Send Reset Instructions/i }).click();
+    await page.goto('/verify-email');
+    await page.getByLabel('Email Address').fill(email);
+    await page.getByLabel('Verification Code').fill('123456');
+    await page.getByRole('button', { name: /Verify Email/i }).click();
+
+    // 1. Register & Login -> 2. Dashboard
     await page.goto('/register');
     await page.getByLabel('Full Name').fill('E2E Tester');
     await page.getByLabel('Email Address').fill(email);
@@ -56,23 +76,26 @@ test.describe('ScamShield AI Landing & E2E Flow', () => {
     await expect(page).toHaveURL(/\/dashboard/);
     await expect(page.getByRole('heading', { name: 'Security Dashboard' })).toBeVisible();
 
+    // 3. Suspicious message scan + Beginner Mode + Trust Breakdown + JSON export + Feedback
     await page.getByRole('link', { name: 'AI Scanner', exact: true }).click();
     await expect(page).toHaveURL(/\/scanner/);
-
     await page.getByRole('button', { name: 'Load Safe Synthetic Sample' }).click();
     await page.getByRole('button', { name: 'Analyze Now' }).click();
 
     await expect(page).toHaveURL(/\/analysis\//, { timeout: 15000 });
     await expect(page.getByText(/Detected Indicators & Evidence/i)).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Trust Breakdown' })).toBeVisible();
     await expect(page.getByText(/1930/).first()).toBeVisible();
 
-    // Verify JSON export button triggers download cleanly
+    await page.getByRole('button', { name: /Beginner Mode:/i }).click();
+    await expect(page.getByRole('region', { name: 'Beginner-friendly explanation' })).toBeVisible();
+
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: /Export JSON/i }).click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toMatch(/scamshield-report-.*\.json/);
 
-    // Run a Website URL scan as well
+    // 4. Website URL scan
     await page.getByRole('link', { name: 'AI Scanner', exact: true }).click();
     await page.getByRole('tab', { name: /Website URL/i }).click();
     await page.getByLabel('Website URL to Inspect').fill('http://paypa1-security-check.xyz/login');
@@ -80,12 +103,40 @@ test.describe('ScamShield AI Landing & E2E Flow', () => {
     await expect(page).toHaveURL(/\/analysis\//, { timeout: 15000 });
     await expect(page.getByText(/CRITICAL RISK|HIGH RISK/i).first()).toBeVisible();
 
+    // 5. Email, 6. Fake Offer, 7. Social Engineering scans
+    await page.getByRole('link', { name: 'AI Scanner', exact: true }).click();
+    await page.getByRole('tab', { name: /Email/i }).click();
+    await page.getByLabel('Sender Email').fill('alert@gmail.com');
+    await page.getByLabel('Message or Email Content').fill('Verify your HDFC ATM PIN immediately.');
+    await page.getByRole('button', { name: 'Analyze Now' }).click();
+    await expect(page).toHaveURL(/\/analysis\//, { timeout: 15000 });
+
+    await page.getByRole('link', { name: 'AI Scanner', exact: true }).click();
+    await page.getByRole('tab', { name: /Fake Offer/i }).click();
+    await page.getByLabel('Message or Email Content').fill('You won Rs 50,000 cash prize! Pay Rs 999 processing fee.');
+    await page.getByRole('button', { name: 'Analyze Now' }).click();
+    await expect(page).toHaveURL(/\/analysis\//, { timeout: 15000 });
+
+    await page.getByRole('link', { name: 'AI Scanner', exact: true }).click();
+    await page.getByRole('tab', { name: /Social Eng/i }).click();
+    await page.getByLabel('Message or Email Content').fill('CBI Cyber Cell: install AnyDesk now for digital arrest clearance.');
+    await page.getByRole('button', { name: 'Analyze Now' }).click();
+    await expect(page).toHaveURL(/\/analysis\//, { timeout: 15000 });
+
+    // 8. History search & Side-by-Side Scan Comparison
     await page.getByRole('link', { name: 'Scan History', exact: true }).click();
     await expect(page).toHaveURL(/\/history/);
     await expect(page.getByRole('table')).toBeVisible();
+    const checkboxes = page.getByRole('checkbox');
+    await checkboxes.nth(0).check();
+    await checkboxes.nth(1).check();
+    await page.getByRole('button', { name: /Compare Selected \(2\)/i }).click();
+    await expect(page.getByRole('region', { name: 'Scan Comparison' })).toBeVisible();
+
     await page.getByLabel('Search scans').fill('paypa1');
     await expect(page.getByText(/paypa1-security-check\.xyz/i).first()).toBeVisible();
 
+    // 9. Reports & 10. Awareness Center
     const nav = page.getByRole('navigation', { name: 'Primary navigation' });
     await nav.getByRole('link', { name: 'Security Reports', exact: true }).click();
     await expect(page).toHaveURL(/\/reports/);
@@ -95,12 +146,12 @@ test.describe('ScamShield AI Landing & E2E Flow', () => {
     await expect(page).toHaveURL(/\/learn/);
     await expect(page.getByText(/Scam Identification Quiz/i)).toBeVisible();
 
-    // Return to Dashboard and verify live cards & charts, then sign out and verify protected route redirect
+    // 11. Dashboard live data & 12. Logout
     await page.goto('/dashboard');
     await expect(page.getByText('Total Scans')).toBeVisible();
-    await expect(page.getByText('Risk Distribution')).toBeVisible();
-    await expect(page.getByText('Scam Categories')).toBeVisible();
-    await expect(page.getByText('Detection Trends')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Risk Distribution' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Scam Categories' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Detection Trends' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Sign Out' }).click();
     await expect(page).toHaveURL(/\/login/);

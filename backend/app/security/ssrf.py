@@ -7,6 +7,7 @@ link-local addresses, cloud metadata endpoints, and internal DNS resolutions.
 
 from __future__ import annotations
 
+import asyncio
 import ipaddress
 import socket
 from dataclasses import dataclass, field
@@ -75,6 +76,41 @@ def _is_forbidden_ip(ip_str: str) -> str | None:
     if isinstance(ip_obj, ipaddress.IPv4Address) and ip_obj in ipaddress.ip_network("100.64.0.0/10"):
         return "Carrier-grade NAT IP range is blocked (SSRF protection)"
     return None
+
+
+def _evaluate_dns_infos(
+    infos: list,
+    candidate: str,
+    scheme: str,
+    hostname: str,
+    port: int | None,
+) -> URLSafetyResult:
+    resolved_ips: list[str] = []
+    for info in infos:
+        ip_str = info[4][0]
+        if ip_str not in resolved_ips:
+            resolved_ips.append(ip_str)
+        ip_err = _is_forbidden_ip(ip_str)
+        if ip_err:
+            return URLSafetyResult(
+                is_safe=False,
+                normalized_url=candidate,
+                scheme=scheme,
+                hostname=hostname,
+                port=port,
+                resolved_ips=resolved_ips,
+                blocked_reason=f"DNS resolved to restricted IP {ip_str}: {ip_err}",
+                dns_resolved=True,
+            )
+    return URLSafetyResult(
+        is_safe=True,
+        normalized_url=candidate,
+        scheme=scheme,
+        hostname=hostname,
+        port=port,
+        resolved_ips=resolved_ips,
+        dns_resolved=True,
+    )
 
 
 def validate_url_safety(raw_url: str, resolve_dns: bool = True) -> URLSafetyResult:
@@ -204,31 +240,12 @@ def validate_url_safety(raw_url: str, resolve_dns: bool = True) -> URLSafetyResu
         pass
 
     # Safe DNS resolution check (optional, bounded, no HTTP fetch)
-    resolved_ips: list[str] = []
-    dns_resolved = False
     if resolve_dns:
         try:
             infos = socket.getaddrinfo(hostname, parsed.port or (443 if scheme == "https" else 80), type=socket.SOCK_STREAM)
-            dns_resolved = True
-            for info in infos:
-                ip_str = info[4][0]
-                if ip_str not in resolved_ips:
-                    resolved_ips.append(ip_str)
-                ip_err = _is_forbidden_ip(ip_str)
-                if ip_err:
-                    return URLSafetyResult(
-                        is_safe=False,
-                        normalized_url=candidate,
-                        scheme=scheme,
-                        hostname=hostname,
-                        port=parsed.port,
-                        resolved_ips=resolved_ips,
-                        blocked_reason=f"DNS resolved to restricted IP {ip_str}: {ip_err}",
-                        dns_resolved=True,
-                    )
+            return _evaluate_dns_infos(infos, candidate, scheme, hostname, parsed.port)
         except OSError:
-            # Unresolvable domain is not an SSRF bypass; treat as safe-to-analyze-statically
-            dns_resolved = False
+            pass
 
     return URLSafetyResult(
         is_safe=True,
@@ -236,6 +253,39 @@ def validate_url_safety(raw_url: str, resolve_dns: bool = True) -> URLSafetyResu
         scheme=scheme,
         hostname=hostname,
         port=parsed.port,
-        resolved_ips=resolved_ips,
-        dns_resolved=dns_resolved,
+        resolved_ips=[],
+        dns_resolved=False,
     )
+
+
+async def async_validate_url_safety(
+    raw_url: str,
+    resolve_dns: bool = True,
+    dns_timeout: float = 2.0,
+) -> URLSafetyResult:
+    """Non-blocking async SSRF URL validator using event-loop getaddrinfo with strict timeout."""
+    static_res = validate_url_safety(raw_url, resolve_dns=False)
+    if not static_res.is_safe or not resolve_dns:
+        return static_res
+    try:
+        ipaddress.ip_address(static_res.hostname)
+        return static_res
+    except ValueError:
+        pass
+
+    loop = asyncio.get_running_loop()
+    target_port = static_res.port or (443 if static_res.scheme == "https" else 80)
+    try:
+        infos = await asyncio.wait_for(
+            loop.getaddrinfo(static_res.hostname, target_port, type=socket.SOCK_STREAM),
+            timeout=dns_timeout,
+        )
+        return _evaluate_dns_infos(
+            infos,
+            static_res.normalized_url,
+            static_res.scheme,
+            static_res.hostname,
+            static_res.port,
+        )
+    except (OSError, TimeoutError):
+        return static_res

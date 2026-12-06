@@ -744,3 +744,38 @@ async def test_admin_overview_settings_and_reports_rbac() -> None:
         assert rep_post.status_code == 201
         rep_list = await client.get("/api/v1/reports", headers=usr_headers)
         assert rep_list.status_code == 200 and len(rep_list.json()) >= 1
+
+
+@pytest.mark.asyncio
+async def test_redis_distributed_rate_limiter_multi_worker_and_fallback() -> None:
+    from app.security.rate_limit import RedisSlidingWindowRateLimiter, SlidingWindowRateLimiter
+
+    # Simulate shared Redis backend across two independent app workers
+    shared_counts: dict[str, int] = {}
+
+    class FakeSharedRedis:
+        async def eval(self, script: str, numkeys: int, key: str, now: str, window: str, limit: str, member: str):
+            cnt = shared_counts.get(key, 0)
+            if cnt >= int(limit):
+                return [0, 5]
+            shared_counts[key] = cnt + 1
+            return [1, 0]
+
+    fake_redis = FakeSharedRedis()
+    worker_a = RedisSlidingWindowRateLimiter(fake_redis, fallback=SlidingWindowRateLimiter())
+    worker_b = RedisSlidingWindowRateLimiter(fake_redis, fallback=SlidingWindowRateLimiter())
+
+    assert (await worker_a.check_async("scan:user:u1", limit=2, window_seconds=60))[0] is True
+    assert (await worker_b.check_async("scan:user:u1", limit=2, window_seconds=60))[0] is True
+    allowed, retry = await worker_a.check_async("scan:user:u1", limit=2, window_seconds=60)
+    assert allowed is False and retry == 5
+
+    # Graceful fallback when Redis raises a connection error
+    class BrokenRedis:
+        async def eval(self, *args, **kwargs):
+            raise ConnectionError("Redis unavailable")
+
+    resilient = RedisSlidingWindowRateLimiter(BrokenRedis(), fallback=SlidingWindowRateLimiter())
+    ok1, _ = await resilient.check_async("auth:1.2.3.4", limit=1, window_seconds=60)
+    ok2, _ = await resilient.check_async("auth:1.2.3.4", limit=1, window_seconds=60)
+    assert ok1 is True and ok2 is False
