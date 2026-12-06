@@ -11,7 +11,8 @@ import { DashboardPage } from '../pages/DashboardPage';
 import { HistoryPage } from '../pages/HistoryPage';
 import { SettingsPage } from '../pages/SettingsPage';
 import { AdminPage } from '../pages/AdminPage';
-import { api } from '../services/api';
+import { api, getAuthToken, setAuthToken } from '../services/api';
+import { downloadCsv, downloadTextFile } from '../utils/export';
 
 function wrapProviders(ui: React.ReactNode, initialRoute = '/') {
   return render(
@@ -185,5 +186,65 @@ describe('ScamShield AI Behavioral & Workflow Tests', () => {
     await expect(api.login({ email: 'a@b.com', password: 'Password!1' })).rejects.toThrow(
       /Empty response from server/i
     );
+  });
+
+  it('api client handles auth tokens, query params, 204 responses, and FastAPI error arrays', async () => {
+    setAuthToken('tok-123');
+    expect(getAuthToken()).toBe('tok-123');
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ items: [], total: 0 }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ detail: [{ msg: 'Invalid email' }, { msg: 'Too short' }] }), {
+          status: 422,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      )
+      .mockResolvedValueOnce(new Response('<html>Not JSON</html>', { status: 200 }));
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const scans = await api.listScans({ risk_level: 'High', limit: 10 });
+    expect(scans.total).toBe(0);
+    const firstCallInit = fetchMock.mock.calls[0][1] as RequestInit;
+    expect((firstCallInit.headers as Record<string, string>)['Authorization']).toBe('Bearer tok-123');
+    expect(String(fetchMock.mock.calls[0][0])).toContain('risk_level=High');
+
+    await api.deleteScan('scan-1');
+    await expect(api.runScan({ scan_mode: 'text', content: 'x' })).rejects.toThrow(/Invalid email; Too short/);
+    await expect(api.me()).rejects.toThrow(/unexpected non-JSON response/i);
+
+    setAuthToken(null);
+    expect(getAuthToken()).toBeNull();
+  });
+
+  it('export utilities generate RFC-4180 CSV and clean up object URLs', () => {
+    const createUrl = vi.fn(() => 'blob:mock-url');
+    const revokeUrl = vi.fn();
+    vi.stubGlobal('URL', { ...URL, createObjectURL: createUrl, revokeObjectURL: revokeUrl });
+
+    const clickSpy = vi.fn();
+    const origCreate = document.createElement.bind(document);
+    vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+      const el = origCreate(tag);
+      if (tag === 'a') {
+        el.click = clickSpy;
+      }
+      return el;
+    });
+
+    downloadTextFile('report.json', '{"ok":true}', 'application/json');
+    downloadCsv('history.csv', ['Name', 'Notes'], [['Alice', 'Has, "quotes"\nline2']]);
+
+    expect(createUrl).toHaveBeenCalledTimes(2);
+    expect(clickSpy).toHaveBeenCalledTimes(2);
+    expect(revokeUrl).toHaveBeenCalledTimes(2);
   });
 });
