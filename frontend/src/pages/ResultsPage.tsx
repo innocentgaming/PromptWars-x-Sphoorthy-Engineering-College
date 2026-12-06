@@ -30,6 +30,7 @@ export function ResultsPage() {
   const [copied, setCopied] = useState(false);
   const [reportSubmitted, setReportSubmitted] = useState(false);
   const [beginnerMode, setBeginnerMode] = useState(false);
+  const [lang, setLang] = useState<'en' | 'hi'>('en');
 
   useEffect(() => {
     if (initial || !scanId) return;
@@ -95,6 +96,18 @@ export function ResultsPage() {
           <span>Back to Scanner</span>
         </Link>
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setLang((l) => (l === 'en' ? 'hi' : 'en'))}
+            aria-pressed={lang === 'hi'}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
+              lang === 'hi'
+                ? 'border-amber-500 bg-amber-500/15 text-amber-400'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-muted)]'
+            }`}
+          >
+            <span>{lang === 'en' ? 'EN | हिंदी' : 'हिंदी | EN'}</span>
+          </button>
           <button
             type="button"
             onClick={() => setBeginnerMode((v) => !v)}
@@ -188,6 +201,32 @@ export function ResultsPage() {
           </p>
         </div>
       </section>
+
+      {lang === 'hi' && (
+        <section
+          aria-label="Hindi safety summary"
+          className="surface-card rounded-xl p-5 border-amber-500/30 bg-amber-500/5 space-y-2"
+        >
+          <h2 className="text-sm font-bold text-amber-400">
+            हिंदी सुरक्षा सारांश (Hindi Safety Summary)
+          </h2>
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            <strong>जोखिम स्तर:</strong> {result.risk_score}/100 (
+            {result.risk_level === 'Critical'
+              ? 'गंभीर जोखिम (Critical)'
+              : result.risk_level === 'High'
+                ? 'उच्च जोखिम (High)'
+                : result.risk_level === 'Moderate'
+                  ? 'मध्यम जोखिम (Moderate)'
+                  : 'कम जोखिम (Low)'}
+            ) — किसी भी अनजान लिंक पर क्लिक न करें, और अपना OTP, ATM/UPI PIN, या पासवर्ड किसी के साथ साझा न करें।
+          </p>
+          <p className="text-xs text-[var(--text-secondary)]">
+            यदि कोई वित्तीय धोखाधड़ी हुई है, तो तुरंत राष्ट्रीय साइबर क्राइम हेल्पलाइन <strong>1930</strong> पर कॉल करें या{' '}
+            <strong>https://cybercrime.gov.in</strong> पर शिकायत दर्ज करें।
+          </p>
+        </section>
+      )}
 
       {beginnerMode && (
         <section

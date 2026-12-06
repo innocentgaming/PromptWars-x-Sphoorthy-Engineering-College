@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertOctagon, CheckCircle2, HelpCircle, PhoneCall, ShieldCheck, X } from 'lucide-react';
+import { AlertOctagon, CheckCircle2, HelpCircle, PhoneCall, Search, ShieldCheck, X } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 
 interface GuideItem {
@@ -102,6 +102,18 @@ const QUIZ = [
 export function AwarenessPage() {
   const [activeGuide, setActiveGuide] = useState<GuideItem | null>(null);
   const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [patternQuery, setPatternQuery] = useState('');
+
+  const filteredGuides = GUIDES.filter((g) => {
+    const q = patternQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      g.title.toLowerCase().includes(q) ||
+      g.category.toLowerCase().includes(q) ||
+      g.tactic.toLowerCase().includes(q) ||
+      g.defense.toLowerCase().includes(q)
+    );
+  });
 
   const score = QUIZ.reduce((acc, item, idx) => (answers[idx] === item.answer ? acc + 1 : acc), 0);
 
@@ -143,9 +155,28 @@ export function AwarenessPage() {
         </div>
       </section>
 
+      {/* Searchable Scam Pattern Library */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+          Scam Pattern Library ({filteredGuides.length})
+        </h2>
+        <div className="relative w-full sm:w-72">
+          <Search className="w-4 h-4 text-[var(--text-tertiary)] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <label htmlFor="pattern-search" className="sr-only">Search scam patterns</label>
+          <input
+            id="pattern-search"
+            type="search"
+            value={patternQuery}
+            onChange={(e) => setPatternQuery(e.target.value)}
+            placeholder="Search UPI, OTP, job, phishing..."
+            className="w-full pl-9 pr-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-xs"
+          />
+        </div>
+      </div>
+
       {/* 8 Category Guides */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {GUIDES.map((item) => (
+        {filteredGuides.map((item) => (
           <article key={item.id} className="surface-card rounded-xl p-5 flex flex-col justify-between space-y-3">
             <div className="space-y-2">
               <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-sky-500">
