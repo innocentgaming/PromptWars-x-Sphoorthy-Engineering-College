@@ -24,11 +24,14 @@
 - [Core Features](#-core-features)
 - [System Architecture](#-system-architecture)
 - [5-Layer Detection Engine](#-5-layer-detection-engine)
+- [Risk Scoring Methodology](#-risk-scoring-methodology)
 - [Measured Model & Pipeline Performance](#-measured-model--pipeline-performance)
 - [Complete Application Sitemap (19 Pages)](#-complete-application-sitemap-19-pages)
+- [API Reference Summary](#-api-reference-summary)
 - [Database Design](#-database-design)
 - [Security & Privacy Controls](#-security--privacy-controls)
-- [Tech Stack](#-tech-stack)
+- [Environment Variables](#-environment-variables)
+- [Project Structure](#-project-structure)
 - [Quick Start & Installation](#-quick-start--installation)
 - [Verification & Testing](#-verification--testing)
 - [Known Limitations & Future Work](#-known-limitations--future-work)
@@ -89,17 +92,44 @@ flowchart LR
 
 ---
 
+## ⚖️ Risk Scoring Methodology
+
+The Risk Scoring Engine (`backend/app/detection/scoring.py`) computes a deterministic `0–100` heuristic score:
+
+- **Correlation Damping**: Related signals share a group (e.g., `urgency`, `credentials`, `financial`, `url_homograph`, `sender_anomaly`) with per-group caps (`GROUP_CAPS`). Additional hits in the same group contribute `0.45x` weight up to the group cap so overlapping keywords cannot artificially inflate scores.
+- **ML & Threat Intel Integration**:
+  - Calibrated ML contributes up to `28` points when `scam_score >= 0.5`.
+  - Confirmed malicious Threat Intel contributes up to `40` points (`22` for suspicious). Unavailable providers are logged under `missing_information` and never treated as clean.
+- **Risk Classification**:
+  - `0–24`: **Low Risk** (explicitly displays an advisory that absence of known malicious indicators does not guarantee safety)
+  - `25–49`: **Moderate Risk**
+  - `50–74`: **High Risk**
+  - `75–100`: **Critical Risk**
+
+---
+
 ## 📊 Measured Model & Pipeline Performance
 
 Evaluated on a reproducible 1,100-sample synthetic dataset (`660` train / `220` val / `220` test) plus an independent, hand-crafted 36-sample `unseen_stress_test.csv` with **zero template overlap** (`ml/evaluation/evaluation_report.json`):
 
+### Overall Metrics
 | Evaluation Target | Samples | Precision | Recall | F1 Score | FPR | Brier Score | Category Acc |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Calibrated ML (`val.csv` / `test.csv`)** | 220 / 220 | 1.0000 | 1.0000 | 1.0000 | 0.0000 | 0.0007 / 0.0006 | 1.0000 |
 | **Calibrated ML (`unseen_stress_test.csv`)** | 36 | **1.0000** | **1.0000** | **1.0000** | **0.0000** | **0.0157** | **0.9444** |
 | **Full 5-Layer Hybrid Pipeline (`risk_score >= 25`)** | 36 | **1.0000** | **0.9286** | **0.9630** | **0.0000** | — | — |
 
-> **Note:** The 0–100 Risk Score is a weighted heuristic decision-support index, not a statistically calibrated probability.
+### Per-Category Results on `unseen_stress_test.csv` (Zero Template Overlap)
+| Category | Precision | Recall | F1 Score | Support |
+| --- | --- | --- | --- | --- |
+| `credential_theft` | 0.8000 | 1.0000 | 0.8889 | 4 |
+| `fake_job` | 1.0000 | 1.0000 | 1.0000 | 4 |
+| `fake_offer` | 1.0000 | 0.7500 | 0.8571 | 4 |
+| `financial_fraud` | 1.0000 | 1.0000 | 1.0000 | 4 |
+| `impersonation` | 1.0000 | 1.0000 | 1.0000 | 4 |
+| `legitimate` | 0.8889 | 1.0000 | 0.9412 | 8 |
+| `phishing` | 1.0000 | 0.7500 | 0.8571 | 4 |
+| `social_engineering` | 1.0000 | 1.0000 | 1.0000 | 4 |
 
 ---
 
@@ -121,6 +151,21 @@ Evaluated on a reproducible 1,100-sample synthetic dataset (`660` train / `220` 
 
 ---
 
+## 🔌 API Reference Summary
+
+Base URL: `/api/v1` (Interactive OpenAPI docs at `/docs` in non-production environments; full specification in [docs/API.md](docs/API.md)).
+
+| Group | Endpoints |
+| --- | --- |
+| **System** | `GET /health` (DB `SELECT 1` readiness check) |
+| **Auth & Account** | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/forgot-password`, `POST /auth/verify-email`, `PUT /auth/profile`, `POST /auth/change-password`, `GET /auth/sessions`, `DELETE /auth/sessions/{id}`, `GET /auth/export-data`, `DELETE /auth/account` |
+| **Scanner & History** | `POST /scans`, `GET /scans` (`search`, `risk_level`, `scan_mode`, `date_from`, `sort_by`, `limit`, `offset`), `GET /scans/{id}`, `DELETE /scans/{id}` |
+| **Dashboard & Intel** | `GET /dashboard/stats`, `GET /threat-intel/status` |
+| **Reports & Settings** | `POST /reports`, `GET /reports`, `GET /settings`, `PUT /settings`, `POST /contact` |
+| **Admin (RBAC)** | `GET /admin/overview`, `PATCH /admin/users/{id}` |
+
+---
+
 ## 🗄️ Database Design
 
 Normalized PostgreSQL 16 schema managed via SQLAlchemy 2.0 (async) and Alembic (`backend/alembic/versions/0001_initial_schema.py`):
@@ -130,9 +175,73 @@ Normalized PostgreSQL 16 schema managed via SQLAlchemy 2.0 (async) and Alembic (
 
 ## 🔒 Security & Privacy Controls
 
-Full details in [docs/SECURITY.md](docs/SECURITY.md) and [docs/API.md](docs/API.md):
+Full details in [docs/SECURITY.md](docs/SECURITY.md):
 - **SSRF Protection** (`backend/app/security/ssrf.py`): Blocks non-HTTP(S) schemes, embedded credentials, `localhost`, `.local`/`.internal`, private/loopback/link-local/CGNAT IPs, cloud metadata (`169.254.169.254`), obfuscated numeric/hex/octal IPs (`2130706433`, `0x7f000001`, `0177.0.0.1`), and IPv4-mapped IPv6 (`::ffff:127.0.0.1`).
 - **OWASP & API Hardening**: `bcrypt` (cost 12), `PyJWT` session revocation, user-level IDOR isolation, RBAC (`403`), `bleach` XSS sanitization, prompt-injection detection, CSRF `Origin` checks on cookie auth, bounded rate limiting (`429`), request size limits (`413`), HSTS/CSP/XFO headers, and fail-fast production secret validation.
+
+---
+
+## ⚙️ Environment Variables
+
+Copy `.env.example` to `.env` before deploying:
+
+| Variable | Purpose | Default (Dev) |
+| --- | --- | --- |
+| `APP_ENV` | `development` or `production` (enforces strong secrets & secure cookies in prod) | `development` |
+| `JWT_SECRET_KEY` | Signing secret for JWTs (minimum 32 chars; dev default rejected in prod) | Dev-only placeholder |
+| `DATABASE_URL` | Async SQLAlchemy DSN (`postgresql+asyncpg://...` or `sqlite+aiosqlite://...`) | `sqlite+aiosqlite:///./scamshield_dev.db` |
+| `CORS_ORIGINS` | Comma-separated allowed browser origins | `http://localhost:5173,http://127.0.0.1:5173` |
+| `RATE_LIMIT_PER_MINUTE` | Global per-IP rate limit | `120` |
+| `SCAN_RATE_LIMIT_PER_MINUTE` | Per-IP scan submission limit | `30` |
+| `VIRUSTOTAL_API_KEY` | Optional VirusTotal v3 API key | `""` |
+| `GOOGLE_SAFE_BROWSING_API_KEY` | Optional Google Safe Browsing v4 API key | `""` |
+| `LLM_PROVIDER` / `LLM_API_KEY` | Optional OpenAI-compatible reasoning provider (`none` or `openai`) | `none` / `""` |
+| `DEFAULT_RETENTION_DAYS` | Default scan retention window | `30` |
+| `STORE_RAW_CONTENT_DEFAULT` | Whether raw scanned text is persisted by default | `false` |
+
+---
+
+## 📁 Project Structure
+
+```text
+scamshield-ai/
+├── .github/workflows/ci.yml      # GitHub Actions CI (backend + frontend)
+├── backend/
+│   ├── alembic/                  # Database migrations
+│   ├── app/
+│   │   ├── ai/                   # Layer 5: Explainable AI generator
+│   │   ├── api/                  # FastAPI routers (auth, scans, dashboard)
+│   │   ├── core/                 # Config & async SQLAlchemy database
+│   │   ├── detection/            # Layers 1-3 + scoring + safety advisor + pipeline
+│   │   ├── intelligence/         # Layer 4: VirusTotal & Safe Browsing + TTL cache
+│   │   ├── models/               # Normalized ORM models
+│   │   ├── schemas/              # Pydantic v2 request/response schemas
+│   │   ├── security/             # Auth, SSRF gate, sanitizer, rate limiter, CSRF
+│   │   ├── services/             # Audit logging
+│   │   └── tests/                # 32 Pytest unit, integration & security tests
+│   ├── pyproject.toml            # Strict Ruff rules (E, F, B, UP, SIM)
+│   └── requirements.txt          # Pinned Python dependencies
+├── frontend/
+│   ├── e2e/                      # Playwright end-to-end tests
+│   └── src/
+│       ├── components/           # Shared UI primitives (PageHeader, StatCard, RiskGauge, etc.)
+│       ├── hooks/                # Auth, Theme, and Toast contexts
+│       ├── layouts/              # Responsive AppLayout sidebar & header
+│       ├── pages/                # All 19 pages
+│       ├── services/             # Typed Fetch API client
+│       ├── tests/                # 8 Vitest + axe-core accessibility tests
+│       └── utils/                # Shared CSV/JSON export helpers
+├── ml/
+│   ├── common.py                 # Shared dataset loader
+│   ├── datasets/                 # Generator + train/val/test/unseen_stress_test CSVs
+│   ├── training/                 # FeatureUnion + CalibratedClassifierCV trainer
+│   ├── evaluation/               # Evaluation runner & JSON report
+│   └── models/                   # Serialized joblib pipelines
+├── infrastructure/               # Backend/Frontend Dockerfiles & Nginx config
+├── docs/                         # API.md & SECURITY.md
+├── scripts/                      # run_all_checks.ps1
+└── docker-compose.yml            # PostgreSQL 16 + FastAPI + Nginx production stack
+```
 
 ---
 
