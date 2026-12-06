@@ -1,6 +1,7 @@
-import React, { Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import React, { Suspense, useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './hooks/useAuth';
+import { startEphemeralDemoSession } from './utils/demoSession';
 import { ThemeProvider } from './hooks/useTheme';
 import { ToastProvider } from './hooks/useToast';
 import { AppLayout } from './layouts/AppLayout';
@@ -37,6 +38,36 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function DemoEntryRoute() {
+  const { user, loading, register } = useAuth();
+  const navigate = useNavigate();
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (loading) return;
+    if (user) {
+      navigate('/scanner', { replace: true });
+      return;
+    }
+    startEphemeralDemoSession(register)
+      .then(() => navigate('/scanner', { replace: true }))
+      .catch((err) => setError(err instanceof Error ? err.message : 'Unable to start demo session'));
+  }, [user, loading, register, navigate]);
+
+  if (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6 text-sm text-rose-400" role="alert">
+        {error}
+      </div>
+    );
+  }
+  return (
+    <div className="min-h-screen flex items-center justify-center text-sm text-[var(--text-secondary)]">
+      Starting isolated ScamShield AI demo session...
+    </div>
+  );
+}
+
 export function App() {
   return (
     <ThemeProvider>
@@ -52,6 +83,7 @@ export function App() {
             >
               <Routes>
                 <Route path="/" element={<LandingPage />} />
+                <Route path="/demo" element={<DemoEntryRoute />} />
                 <Route path="/login" element={<AuthPage initialMode="login" />} />
                 <Route path="/register" element={<AuthPage initialMode="register" />} />
                 <Route path="/forgot-password" element={<AuthPage initialMode="forgot" />} />

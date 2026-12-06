@@ -273,4 +273,14 @@ test.describe('ScamShield AI Landing & E2E Flow', () => {
     await page.goto('/history');
     await expect(page.getByText(/No matching scans/i)).toBeVisible();
   });
+
+  test('Try Live Demo (No Login) on landing page enters scanner and runs real 5-layer scan', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Try Live Demo \(No Login\)/i }).click();
+    await expect(page).toHaveURL(/\/scanner/, { timeout: 15000 });
+    await page.getByRole('button', { name: /Load Demo Sample/i }).click();
+    await page.getByRole('button', { name: 'Analyze Now' }).click();
+    await expect(page).toHaveURL(/\/analysis\//, { timeout: 15000 });
+    await expect(page.getByText(/Detected Indicators & Evidence/i)).toBeVisible();
+  });
 });

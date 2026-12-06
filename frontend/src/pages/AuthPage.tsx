@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock, Shield, Sparkles } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { startEphemeralDemoSession } from '../utils/demoSession';
 import { api } from '../services/api';
 
 type AuthMode = 'login' | 'register' | 'forgot' | 'verify';
@@ -65,12 +66,7 @@ export function AuthPage({ initialMode = 'login' }: { initialMode?: AuthMode }) 
     setInfo(null);
     setSubmitting(true);
     try {
-      const randBytes = new Uint8Array(12);
-      window.crypto.getRandomValues(randBytes);
-      const suffix = Array.from(randBytes, (b) => b.toString(16).padStart(2, '0')).join('');
-      const demoEmail = `judge_${Date.now()}_${suffix.slice(0, 6)}@demo.scamshield.local`;
-      const demoPassword = `Demo!${suffix}`;
-      await register(demoEmail, 'Hackathon Judge', demoPassword);
+      await startEphemeralDemoSession(register);
       navigate('/scanner');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Demo session failed');

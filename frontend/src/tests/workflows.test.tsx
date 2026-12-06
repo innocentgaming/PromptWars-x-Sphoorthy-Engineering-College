@@ -63,7 +63,7 @@ describe('ScamShield AI Behavioral & Workflow Tests', () => {
 
     await user.click(screen.getByRole('button', { name: /Hackathon Demo Mode/i }));
     await waitFor(() => expect(regSpy).toHaveBeenCalledTimes(1));
-    expect(regSpy.mock.calls[0][0].email).toMatch(/@demo\.scamshield\.local$/);
+    expect(regSpy.mock.calls[0][0].email).toMatch(/^demo_.*@example\.com$/);
     expect(await screen.findByText('Scanner Destination')).toBeInTheDocument();
   });
 

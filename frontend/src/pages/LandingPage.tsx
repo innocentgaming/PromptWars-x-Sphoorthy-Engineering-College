@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../hooks/useAuth';
+import { startEphemeralDemoSession } from '../utils/demoSession';
 import { Footer } from '../components/Footer';
 
 const PREVIEW_SAMPLES = [
@@ -108,11 +109,31 @@ const FAQS = [
 
 export function LandingPage() {
   const { theme, toggleTheme } = useTheme();
-  const { user } = useAuth();
+  const { user, register } = useAuth();
+  const navigate = useNavigate();
   const [previewIdx, setPreviewIdx] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
+  const [demoError, setDemoError] = useState<string | null>(null);
   const activePreview = PREVIEW_SAMPLES[previewIdx];
+
+  const handleTryDemo = async () => {
+    if (user) {
+      navigate('/scanner');
+      return;
+    }
+    setDemoError(null);
+    setDemoLoading(true);
+    try {
+      await startEphemeralDemoSession(register);
+      navigate('/scanner');
+    } catch (err) {
+      setDemoError(err instanceof Error ? err.message : 'Unable to start demo session');
+    } finally {
+      setDemoLoading(false);
+    }
+  };
 
   return (
     <div id="top" className="min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] tactical-grid">
@@ -216,20 +237,34 @@ export function LandingPage() {
               intelligent AI-powered protection.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => void handleTryDemo()}
+                disabled={demoLoading}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-60 text-white text-sm font-semibold shadow-sm transition-colors"
+              >
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
+                <span>{demoLoading ? 'Starting Live Demo...' : 'Try Live Demo (No Login)'}</span>
+              </button>
               <Link
                 to={user ? '/scanner' : '/login'}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold shadow-sm transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-muted)] text-sm font-semibold transition-colors"
               >
-                <span>Scan Now</span>
+                <span>{user ? 'Open Scanner' : 'Sign In'}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
               <a
                 href="#features"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-muted)] text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
               >
                 <span>Learn More</span>
               </a>
             </div>
+            {demoError && (
+              <p role="alert" className="text-xs text-rose-400">
+                {demoError}
+              </p>
+            )}
           </motion.div>
 
           {/* 3. Interactive Scanner Preview */}
