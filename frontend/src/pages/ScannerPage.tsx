@@ -8,6 +8,7 @@ import {
   Mail,
   MessageSquareWarning,
   ScanSearch,
+  Sparkles,
   Users,
 } from 'lucide-react';
 import { api } from '../services/api';
@@ -67,6 +68,34 @@ export function ScannerPage() {
 
   const activeModeMeta = MODES.find((m) => m.id === mode) ?? MODES[0];
 
+  const loadDemoSample = () => {
+    setError(null);
+    if (mode === 'url') {
+      setUrl('http://paypa1-security-check.xyz/login');
+      setContent('');
+    } else if (mode === 'email') {
+      setSenderEmail('alert.hdfc@gmail.com');
+      setSenderName('HDFC Bank Security');
+      setSubject('URGENT: Your KYC is suspended');
+      setContent(
+        'Dear customer, your KYC is pending. Enter your OTP and ATM PIN at http://hdfc-kyc-update.xyz/verify within 2 hours.'
+      );
+      setHeadersText('Authentication-Results: spf=fail dkim=fail');
+    } else if (mode === 'offer') {
+      setContent(
+        'CONGRATULATIONS! You are the lucky winner of Rs 50,000 cash prize and a FREE iPhone! Pay Rs 999 processing fee at http://prize-claim-win.top'
+      );
+    } else if (mode === 'social_engineering') {
+      setContent(
+        'This is Inspector Sharma from Cyber Crime Cell. Your Aadhaar is linked to money laundering. Stay on video call, do not tell anyone, and install AnyDesk.'
+      );
+    } else {
+      setContent(
+        'URGENT: Your SBI netbanking account will be blocked today. Share your OTP at http://sbi-kyc-online.xyz/auth immediately.'
+      );
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -100,6 +129,16 @@ export function ScannerPage() {
         eyebrow="5-Layer Detection Engine"
         title="AI Scam Scanner"
         description="Paste suspicious content below. URLs are inspected statically and via reputation APIs—never fetched by our server."
+        action={
+          <button
+            type="button"
+            onClick={loadDemoSample}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-xs font-semibold hover:bg-[var(--bg-muted)] transition-colors"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-sky-500" aria-hidden="true" />
+            <span>Load Demo Sample</span>
+          </button>
+        }
       />
 
       {/* Segmented Mode Tabs */}
