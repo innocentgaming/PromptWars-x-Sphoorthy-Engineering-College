@@ -699,3 +699,48 @@ async def test_security_hardening_csrf_referer_sec_fetch_cache_and_password_sess
             json={"scan_mode": "text", "content": "csrf check"},
         )
         assert csrf_referer.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_admin_overview_settings_and_reports_rbac() -> None:
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        adm = await client.post(
+            "/api/v1/auth/register",
+            json={"email": "adm2@example.com", "full_name": "Admin Two", "password": "StrongPassword!123"},
+        )
+        adm_headers = {"Authorization": f"Bearer {adm.json()['access_token']}"}
+
+        usr = await client.post(
+            "/api/v1/auth/register",
+            json={"email": "usr2@example.com", "full_name": "User Two", "password": "StrongPassword!123"},
+        )
+        usr_headers = {"Authorization": f"Bearer {usr.json()['access_token']}"}
+
+        # Standard user forbidden from admin overview
+        assert (await client.get("/api/v1/admin/overview", headers=usr_headers)).status_code == 403
+
+        # Admin gets overview
+        ov = await client.get("/api/v1/admin/overview", headers=adm_headers)
+        assert ov.status_code == 200
+        assert ov.json()["total_users"] >= 2
+
+        # Settings GET & PUT
+        s_get = await client.get("/api/v1/settings", headers=usr_headers)
+        assert s_get.status_code == 200
+        s_put = await client.put(
+            "/api/v1/settings",
+            headers=usr_headers,
+            json={"theme": "light", "retention_days": 14, "store_raw_content": False, "region_code": "IN"},
+        )
+        assert s_put.status_code == 200 and s_put.json()["retention_days"] == 14
+
+        # Reports POST & GET
+        rep_post = await client.post(
+            "/api/v1/reports",
+            headers=usr_headers,
+            json={"report_type": "scam_confirmed", "notes": "Confirmed phishing attempt"},
+        )
+        assert rep_post.status_code == 201
+        rep_list = await client.get("/api/v1/reports", headers=usr_headers)
+        assert rep_list.status_code == 200 and len(rep_list.json()) >= 1
