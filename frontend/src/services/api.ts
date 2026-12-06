@@ -68,6 +68,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   try {
     return JSON.parse(raw) as T;
   } catch {
+    if (!import.meta.env.VITE_API_BASE_URL && window.location.hostname.endsWith('.onrender.com')) {
+      throw new Error('VITE_API_BASE_URL is not configured on this Render static site. Set it to your backend /api/v1 URL and redeploy.');
+    }
     throw new Error('Server returned an unexpected non-JSON response. Check your API URL.');
   }
 }

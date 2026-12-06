@@ -24,7 +24,9 @@ services:
           name: scamshield-redis
           property: connectionString
       - key: CORS_ORIGINS
-        value: https://scamshield-ai-frontend.onrender.com
+        value: https://scamshield-ai-frontend.onrender.com,https://scamshield-ai-frontend-42jy.onrender.com
+      - key: CORS_ORIGIN_REGEX
+        value: ^https://scamshield-ai-frontend(-[a-z0-9]+)?\.onrender\.com$
 
   - type: redis
     name: scamshield-redis
