@@ -22,6 +22,7 @@ import {
 import { useAuth } from '../hooks/useAuth';
 import { useTheme } from '../hooks/useTheme';
 import { Footer } from '../components/Footer';
+import { SafetyChatbot } from '../components/SafetyChatbot';
 
 const NAV_GROUPS = [
   {
@@ -280,6 +281,7 @@ export function AppLayout() {
 
         <Footer />
       </div>
+      <SafetyChatbot />
     </div>
   );
 }

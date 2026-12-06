@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api import auth, dashboard, scans
+from app.api import auth, chat, dashboard, scans
 from app.core.config import get_settings
 from app.core.database import AsyncSessionLocal, init_db
 from app.detection.ml_classifier import get_ml_classifier
@@ -85,6 +85,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router, prefix=prefix)
     app.include_router(scans.router, prefix=prefix)
     app.include_router(dashboard.router, prefix=prefix)
+    app.include_router(chat.router, prefix=prefix)
 
     return app
 

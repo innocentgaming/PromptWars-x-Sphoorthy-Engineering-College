@@ -1,6 +1,7 @@
 import type {
   AdminOverview,
   AuthResponse,
+  ChatResponse,
   DashboardStats,
   ScanAnalysisResponse,
   ScanHistoryItem,
@@ -163,4 +164,7 @@ export const api = {
 
   submitContact: (payload: { name: string; email: string; message: string }) =>
     request<{ message: string }>('/contact', { method: 'POST', body: JSON.stringify(payload) }),
+
+  chatWithAssistant: (payload: { message: string; scan_id?: string | null }) =>
+    request<ChatResponse>('/chat', { method: 'POST', body: JSON.stringify(payload) }),
 };

@@ -12,6 +12,7 @@ import { HistoryPage } from '../pages/HistoryPage';
 import { SettingsPage } from '../pages/SettingsPage';
 import { AdminPage } from '../pages/AdminPage';
 import { api, getAuthToken, setAuthToken } from '../services/api';
+import { SafetyChatbot } from '../components/SafetyChatbot';
 import { downloadCsv, downloadTextFile } from '../utils/export';
 
 function wrapProviders(ui: React.ReactNode, initialRoute = '/') {
@@ -246,5 +247,28 @@ describe('ScamShield AI Behavioral & Workflow Tests', () => {
     expect(createUrl).toHaveBeenCalledTimes(2);
     expect(clickSpy).toHaveBeenCalledTimes(2);
     expect(revokeUrl).toHaveBeenCalledTimes(2);
+  });
+
+  it('SafetyChatbot opens dialog, sends message, and displays risk badge + actions', async () => {
+    const user = userEvent.setup();
+    const chatSpy = vi.spyOn(api, 'chatWithAssistant').mockResolvedValueOnce({
+      reply: 'Quick 5-layer check: Critical Risk (85/100).',
+      provider_used: 'deterministic_safety_assistant',
+      suggested_actions: ['Call 1930 immediately'],
+      detected_risk_score: 85,
+      detected_risk_level: 'Critical',
+    });
+
+    wrapProviders(<SafetyChatbot />);
+    await user.click(screen.getByRole('button', { name: /AI Safety Assistant/i }));
+    expect(screen.getByRole('dialog', { name: /ScamShield AI Safety Assistant/i })).toBeInTheDocument();
+
+    const input = screen.getByLabelText(/Ask ScamShield AI Safety Assistant/i);
+    await user.type(input, 'URGENT: verify OTP at http://sbi-kyc.xyz');
+    await user.click(screen.getByRole('button', { name: /Send message/i }));
+
+    await waitFor(() => expect(chatSpy).toHaveBeenCalledTimes(1));
+    expect((await screen.findAllByText(/Critical Risk \(85\/100\)/i)).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/Call 1930 immediately/i)).toBeInTheDocument();
   });
 });

@@ -156,3 +156,11 @@ export interface AdminOverview {
     created_at: string;
   }>;
 }
+
+export interface ChatResponse {
+  reply: string;
+  provider_used: string;
+  suggested_actions: string[];
+  detected_risk_score?: number | null;
+  detected_risk_level?: string | null;
+}
