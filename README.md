@@ -14,7 +14,7 @@
 ![Redis](https://img.shields.io/badge/Redis-7--alpine-DC382D?style=flat-square&logo=redis&logoColor=white)
 ![Mypy](https://img.shields.io/badge/Mypy-0%20Errors-2A6DB2?style=flat-square)
 ![pip-audit](https://img.shields.io/badge/pip--audit-0%20CVEs-10B981?style=flat-square)
-![Coverage](https://img.shields.io/badge/Backend%20Branch%20Cov-92%25-10B981?style=flat-square)
+![Coverage](https://img.shields.io/badge/Backend%20Branch%20Cov-95%25-10B981?style=flat-square)
 ![WCAG 2.2 AA](https://img.shields.io/badge/WCAG%202.2%20AA-Contrast%20Verified-10B981?style=flat-square)
 
 [Quick Start](#-quick-start--installation) • [Architecture](#-system-architecture) • [5-Layer Engine](#-5-layer-detection-engine) • [ML & Benchmarks](#-measured-ml--performance-benchmarks) • [Verification](#-verification--10-gate-quality-workflow) • [Reports](#-engineering-reports--documentation)
@@ -56,7 +56,9 @@ Digital fraud—including phishing SMS, lookalike banking websites, spoofed emai
 
 | Capability | Implementation Details |
 | --- | --- |
-| **5 Specialized Scanner Modes** | Dedicated workflows for **Text / SMS**, **Website URL**, **Suspicious Email** (sender, body, embedded links, SPF/DKIM/DMARC headers), **Fake Offer**, and **Social Engineering**. |
+| **5 Specialized Scanner Modes + Demo Presets** | Dedicated workflows for **Text / SMS**, **Website URL**, **Suspicious Email** (sender, body, embedded links, SPF/DKIM/DMARC headers), **Fake Offer**, and **Social Engineering**, plus a 1-click **Load Demo Sample** button. |
+| **AI Safety Assistant Chatbot** | Floating accessible assistant (`SafetyChatbot` + `POST /api/v1/chat`) that runs the 5-layer pipeline on pasted messages/URLs and provides India **1930** & risk-score guidance. |
+| **1-Click Hackathon Demo Mode** | Instant isolated demo session button on `/login` & `/register` (`AuthPage.tsx`) for live evaluation. |
 | **5-Pillar Scam DNA & Trust Breakdown** | Visualizes real signal weights across **Content**, **URL & Domain**, **Sender**, **Behavior**, and **Threat Intel** with percentage indicators. |
 | **Beginner Mode & Hindi (`EN \| हिंदी`) Support** | Accessible `aria-pressed` toggles explaining technical terms (`Punycode`, `SPF/DKIM`, `TLD`, `Prompt Injection`) in plain English plus a Hindi safety summary with **India 1930** & `cybercrime.gov.in`. |
 | **Side-by-Side Scan Comparison** | Select any two scans in Scan History to compare risk scores, categories, previews, and triggered indicators side by side. |
@@ -123,27 +125,27 @@ The Risk Scoring Engine (`backend/app/detection/scoring.py`) computes a determin
 
 | Evaluation Target | Samples | Precision | Recall | F1 Score | FPR | Brier Score | Category Acc |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Calibrated ML (`val.csv` / `test.csv`)** | 220 / 220 | 1.0000 | 1.0000 | 1.0000 | 0.0000 | 0.0006 / 0.0005 | 1.0000 |
-| **Calibrated ML (`unseen_stress_test.csv`)** | **90** | **1.0000** | **1.0000** | **1.0000** | **0.0000** | **0.0118** | **0.9000** |
+| **Calibrated ML (`val.csv` / `test.csv`)** | 220 / 220 | 1.0000 | 1.0000 | 1.0000 | 0.0000 | 0.0006 / 0.0006 | 1.0000 |
+| **Calibrated ML (`unseen_stress_test.csv`)** | **90** | **1.0000** | **1.0000** | **1.0000** | **0.0000** | **0.0120** | **0.9444** |
 
-**Per-Category Results on 90-Sample `unseen_stress_test.csv`:**
+**Per-Category Results on 90-Sample `unseen_stress_test.csv` (Macro F1: `0.9441`, Weighted F1: `0.9450`):**
 - `credential_theft`: Precision `1.0000`, Recall `1.0000`, F1 **`1.0000`** (`10`)
 - `fake_job`: Precision `1.0000`, Recall `1.0000`, F1 **`1.0000`** (`10`)
+- `legitimate`: Precision `0.9091`, Recall `1.0000`, F1 **`0.9524`** (`20`)
 - `phishing`: Precision `1.0000`, Recall **`0.9000`**, F1 **`0.9474`** (`10`)
-- `legitimate`: Precision `0.8333`, Recall `1.0000`, F1 **`0.9091`** (`20`)
-- `impersonation`: Precision `0.9000`, Recall `0.9000`, F1 **`0.9000`** (`10`)
+- `impersonation`: Precision `1.0000`, Recall **`0.9000`**, F1 **`0.9474`** (`10`)
+- `social_engineering`: Precision `1.0000`, Recall **`0.9000`**, F1 **`0.9474`** (`10`)
 - `fake_offer`: Precision `1.0000`, Recall `0.8000`, F1 **`0.8889`** (`10`)
-- `social_engineering`: Precision `0.8750`, Recall `0.7000`, F1 **`0.7778`** (`10`)
-- `financial_fraud`: Precision `0.7273`, Recall `0.8000`, F1 **`0.7619`** (`10`)
+- `financial_fraud`: Precision `0.7692`, Recall **`1.0000`**, F1 **`0.8696`** (`10`)
 
 ### Browser Core Web Vitals & Backend Latency (Measured)
 - **Dashboard Charts Bundle:** Reduced from `435.12 kB` (`116.79 kB` gzip `recharts`) to **`5.65 kB` (`1.92 kB` gzip)** native SVG (`DashboardCharts`).
 - **Playwright Chromium Lab Metrics (`frontend/e2e/perf.spec.ts`):**
-  - `/` (`Landing`): FCP `1124 ms`, LCP `1448 ms`, CLS `0.002`, JS transfer `143.76 KB`
-  - `/login`: FCP `168 ms`, LCP `168 ms`, CLS `0`, JS transfer `0.88 KB`
-  - `/dashboard`: FCP `100 ms`, LCP `568 ms`, **CLS `0.0089`** (down from `0.1757`), JS transfer `2.64 KB`
-  - `/scanner`: FCP `164 ms`, LCP `660 ms`, CLS `0`, JS transfer `4.17 KB`
-  - `/analysis/:id`: FCP `204 ms`, LCP `716 ms`, CLS `0`, JS transfer `2.34 KB`
+  - `/` (`Landing`): FCP `756 ms`, LCP `1116 ms`, CLS `0.001`, TBT `291 ms`, JS transfer `144.23 KB`
+  - `/login`: FCP `164 ms`, LCP `164 ms`, CLS `0`, TBT `0 ms`, JS transfer `0.88 KB`
+  - `/dashboard`: FCP `188 ms`, LCP `620 ms`, **CLS `0.0089`**, TBT `0 ms`, JS transfer `2.64 KB`
+  - `/scanner`: FCP `88 ms`, LCP `768 ms`, CLS `0`, TBT `0 ms`, JS transfer `4.63 KB`
+  - `/analysis/:id`: FCP `204 ms`, LCP `604 ms`, CLS `0`, TBT `0 ms`, JS transfer `2.34 KB`
 - **Backend First-Scan Latency:** `lifespan` warmup reduces first scan from `5777.75 ms` → **`51.48 ms`**.
 
 ---
@@ -177,6 +179,7 @@ Base URL: `/api/v1` (OpenAPI docs at `/docs` in non-production; full specificati
 | **Scanner & History** | `POST /scans`, `GET /scans` (`search`, `risk_level`, `scan_mode`, `date_from`, `sort_by`, `limit`, `offset`), `GET /scans/{id}`, `DELETE /scans/{id}` |
 | **Dashboard & Intel** | `GET /dashboard/stats`, `GET /threat-intel/status` |
 | **Reports & Settings** | `POST /reports`, `GET /reports`, `GET /settings`, `PUT /settings`, `POST /contact` |
+| **AI Safety Assistant** | `POST /chat` (authenticated, rate-limited scam check & 1930 guidance) |
 | **Admin (RBAC)** | `GET /admin/overview`, `PATCH /admin/users/{id}` |
 
 ---
@@ -217,12 +220,13 @@ Copy `.env.example` to `.env` before deploying:
 | `DATABASE_URL` | Async SQLAlchemy DSN (`postgresql+asyncpg://...` or `sqlite+aiosqlite://...`) | `sqlite+aiosqlite:///./scamshield_dev.db` |
 | `REDIS_URL` | Optional Redis DSN (`redis://localhost:6379/0`) for multi-worker rate limiting | `""` (in-memory fallback) |
 | `CORS_ORIGINS` | Comma-separated allowed browser origins | `http://localhost:5173,http://127.0.0.1:5173` |
+| `CORS_ORIGIN_REGEX` | Optional regex for dynamic preview/Render origins | `""` |
 | `RATE_LIMIT_PER_MINUTE` | Global per-IP rate limit | `120` |
 | `SCAN_RATE_LIMIT_PER_MINUTE` | Per-IP & per-user scan submission limit | `30` |
 | `AUTH_RATE_LIMIT_PER_MINUTE` | Auth brute-force limit (`/login`, `/register`) | `15` |
 | `VIRUSTOTAL_API_KEY` | Optional VirusTotal v3 API key | `""` |
 | `GOOGLE_SAFE_BROWSING_API_KEY` | Optional Google Safe Browsing v4 API key | `""` |
-| `LLM_PROVIDER` / `LLM_API_KEY` | Optional OpenAI-compatible reasoning provider (`none` or `openai`) | `none` / `""` |
+| `LLM_PROVIDER` / `LLM_API_KEY` | Optional reasoning provider (`none`, `openai`, or `gemini`) | `none` / `""` |
 | `DEFAULT_RETENTION_DAYS` | Default scan retention window | `30` |
 | `STORE_RAW_CONTENT_DEFAULT` | Whether raw scanned text is persisted by default | `false` |
 
@@ -237,7 +241,7 @@ scamshield-ai/
 │   ├── alembic/                  # Database migrations
 │   ├── app/
 │   │   ├── ai/                   # Layer 5: Explainable AI generator
-│   │   ├── api/                  # FastAPI routers (auth, scans, dashboard)
+│   │   ├── api/                  # FastAPI routers (auth, scans, dashboard, chat)
 │   │   ├── core/                 # Config, structured JSON logging & async SQLAlchemy DB
 │   │   ├── detection/            # Layers 1-3 + scoring + safety advisor + pipeline
 │   │   ├── intelligence/         # Layer 4: VirusTotal & Safe Browsing + TTL cache
@@ -245,7 +249,7 @@ scamshield-ai/
 │   │   ├── schemas/              # Pydantic v2 request/response schemas
 │   │   ├── security/             # Auth, async SSRF gate, sanitizer, Redis rate limiter, CSRF
 │   │   ├── services/             # Audit logging
-│   │   └── tests/                # 40 Pytest unit, integration & security tests (92% branch cov)
+│   │   └── tests/                # Pytest unit, integration, ML, DB/stress & security tests (95% branch+line cov)
 │   ├── pyproject.toml            # Ruff, Mypy & greenlet-aware Coverage config
 │   └── requirements.txt          # Patched, pinned Python dependencies (0 CVEs)
 ├── frontend/
@@ -256,7 +260,7 @@ scamshield-ai/
 │       ├── layouts/              # Responsive AppLayout sidebar & header
 │       ├── pages/                # All 19 pages (lazy-loaded console routes)
 │       ├── services/             # Typed Fetch API client
-│       ├── tests/                # 8 Vitest + axe-core accessibility tests
+│       ├── tests/                # 18 Vitest + axe-core + workflow tests
 │       └── utils/                # Shared CSV/JSON export helpers
 ├── ml/
 │   ├── common.py                 # Shared dataset loader
@@ -311,15 +315,14 @@ cd scamshield-ai
 powershell -ExecutionPolicy Bypass -File .\scripts\run_all_checks.ps1
 ```
 
-**All 10 Automated Gates Verified (`PASS`):**
-- **Backend Ruff Lint & Mypy (`25` files):** `0` errors
-- **Git Secret Scan:** `0` hardcoded secrets
-- **Backend `pip-audit`:** `0` known CVEs (`pip check` clean)
-- **Backend `pytest`:** **`40 / 40 Passed`** (`92%` greenlet-aware branch coverage; `scans.py` `100%`, `auth.py` `99%`, `dashboard.py` `88%`)
-- **ML Held-Out Evaluation (`90` unseen samples):** Binary F1 **`1.0000`**, FPR **`0.0000`**, Phishing Recall **`0.9000`**, Category Acc **`0.9000`**
-- **Frontend ESLint, `tsc -b` & Vite Build:** `0` errors
-- **Frontend Vitest + `axe-core`:** **`8 / 8 Passed`** (`0` critical/serious violations)
-- **Playwright E2E + Core Web Vitals:** **`4 / 4 Passed`** (landing/mobile, 12 user workflows, WCAG `>= 4.5:1` contrast, 5-route lab metrics)
+**Verified Suite Summary:**
+- **Backend Ruff Lint & Mypy (`30` source files):** `0` errors
+- **Frontend `npm audit --audit-level=high`:** `0` vulnerabilities
+- **Backend `pytest`:** **`54 passed, 1 skipped`** (`95%` greenlet-aware line+branch coverage; `scans.py` `100%`, `api/auth.py` `99%`, `security/auth.py` `99%`, `ssrf.py` `94%`, `dashboard.py` `91%`; live Redis test runs in CI)
+- **ML Held-Out Evaluation (`90` unseen samples):** Binary F1 **`1.0000`**, FPR **`0.0000`**, Category Acc **`0.9444`** (`financial_fraud` recall `1.00`, `social_engineering` recall `0.90`, `phishing` recall `0.90`)
+- **Frontend `tsc -b`, Vite Build & ESLint:** `0` errors
+- **Frontend Vitest + `axe-core`:** **`18 / 18 Passed`** (`0` critical/serious accessibility violations)
+- **Playwright E2E + Core Web Vitals:** **`5 / 5 Passed`** (landing/mobile, 18+ user workflows, WCAG `>= 4.5:1` contrast, 5-route lab metrics + TBT)
 
 ---
 
