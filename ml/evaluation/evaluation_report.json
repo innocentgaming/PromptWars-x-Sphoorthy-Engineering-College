@@ -1,0 +1,214 @@
+{
+  "train_test_text_overlap": 0,
+  "train_stress_text_overlap": 0,
+  "validation": {
+    "split": "val",
+    "sample_count": 220,
+    "binary_metrics": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "brier_score": 0.0007,
+      "confusion_matrix": {
+        "tn": 66,
+        "fp": 0,
+        "fn": 0,
+        "tp": 154
+      }
+    },
+    "category_accuracy": 1.0,
+    "per_category": {
+      "credential_theft": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 22
+      },
+      "fake_job": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 22
+      },
+      "fake_offer": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 22
+      },
+      "financial_fraud": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 22
+      },
+      "impersonation": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 22
+      },
+      "legitimate": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 66
+      },
+      "phishing": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 22
+      },
+      "social_engineering": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 22
+      }
+    }
+  },
+  "test": {
+    "split": "test",
+    "sample_count": 220,
+    "binary_metrics": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "brier_score": 0.0006,
+      "confusion_matrix": {
+        "tn": 66,
+        "fp": 0,
+        "fn": 0,
+        "tp": 154
+      }
+    },
+    "category_accuracy": 1.0,
+    "per_category": {
+      "credential_theft": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 22
+      },
+      "fake_job": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 22
+      },
+      "fake_offer": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 22
+      },
+      "financial_fraud": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 22
+      },
+      "impersonation": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 22
+      },
+      "legitimate": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 66
+      },
+      "phishing": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 22
+      },
+      "social_engineering": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 22
+      }
+    }
+  },
+  "unseen_stress_test": {
+    "split": "unseen_stress_test",
+    "sample_count": 36,
+    "binary_metrics": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "brier_score": 0.0157,
+      "confusion_matrix": {
+        "tn": 8,
+        "fp": 0,
+        "fn": 0,
+        "tp": 28
+      }
+    },
+    "category_accuracy": 0.9444,
+    "per_category": {
+      "credential_theft": {
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1_score": 0.8889,
+        "support": 4
+      },
+      "fake_job": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 4
+      },
+      "fake_offer": {
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1_score": 0.8571,
+        "support": 4
+      },
+      "financial_fraud": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 4
+      },
+      "impersonation": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 4
+      },
+      "legitimate": {
+        "precision": 0.8889,
+        "recall": 1.0,
+        "f1_score": 0.9412,
+        "support": 8
+      },
+      "phishing": {
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1_score": 0.8571,
+        "support": 4
+      },
+      "social_engineering": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 4
+      }
+    }
+  }
+}
