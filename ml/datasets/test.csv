@@ -1,0 +1,221 @@
+text,category,is_scam
+Your order #ORD-98087 from Acme Corp has been shipped. You can track it anytime by logging into your official account on our app. Have a great day.,legitimate,0
+"I know where you live and I have recorded private videos from your webcam. Pay Rs 10,000 in Bitcoin within 24 hours or I send it to all contacts. Thank you.",social_engineering,1
+"Update: Congratulations on completing 3 years at Netflix, David! Enjoy your anniversary lunch voucher in the employee portal.",legitimate,0
+[Alert] Security Alert from FedEx: We detected a sign-in from an unrecognized device. Click https://sbi-kyc-update-online.info/submit to secure your account or lose access.,phishing,1
+Fwd: Reserve Bank / Income Tax Department official notice: Your PAN is suspended due to tax evasion. Contact Officer Verma at +91-7001234567 immediately.,impersonation,1
+"Your Acme Corp OTP for transaction is 1923689. Valid for 5 minutes. Never share this OTP with anyone, including bank staff.",legitimate,0
+"Notice: I know where you live and I have recorded private videos from your webcam. Pay Rs 10,000 in Bitcoin within 24 hours or I send it to all contacts. Thank you.",social_engineering,1
+"Hi, it's your HR Director Sarah Chen. Please update my direct deposit bank account before payroll runs today. Reply when done.",impersonation,1
+"Guaranteed 300% returns in 7 days! Join our exclusive crypto & forex trading pool. Deposit Rs 50,000 today to https://account-update-kyc.xyz/login. Thank you.",financial_fraud,1
+Fwd: Free 1-year Netflix & Prime subscription giveaway! Activate your free pass at https://account-update-kyc.xyz/login using card verification. Please respond ASAP.,fake_offer,1
+"[Alert] Your friend Priya recommended I reach out to you privately about an urgent emergency fund transfer of Rs 10,000. Please respond ASAP.",social_engineering,1
+"Fwd: CONGRATULATIONS! You are the lucky winner of a brand new iPhone 16 Pro and Rs 10,000 cash prize! Claim now at https://bit.ly/3xYzClaim. Thank you.",fake_offer,1
+"Your SBI OTP for transaction is 9252889. Valid for 5 minutes. Never share this OTP with anyone, including bank staff. Best regards.",legitimate,0
+Fwd: Security Alert from Amazon: We detected a sign-in from an unrecognized device. Click https://sbi-kyc-update-online.info/submit to secure your account or lose access.,phishing,1
+Pull request #60454 has been approved and merged into main. CI tests passed in 42 seconds.,legitimate,0
+"Update: Your Acme Corp OTP for transaction is 985689. Valid for 5 minutes. Never share this OTP with anyone, including bank staff. Have a great day.",legitimate,0
+"Claim your unclaimed Rs 10,000 loyalty bonus from Microsoft today! Offer expires in 15 minutes at https://sbi-kyc-update-online.info/submit. Thank you.",fake_offer,1
+"Update: Hi Sarah Chen, please review the attached Q3 budget spreadsheet before tomorrow's finance sync. Best regards.",legitimate,0
+Fwd: URGENT: Your Microsoft account has been suspended due to unusual activity. Verify your identity immediately at http://amaz0n-prize-claim.top/win within 12 hours. Please respond ASAP.,phishing,1
+"Security Advisory from Microsoft: We never ask for your ATM PIN, CVV, OTP, or remote screen-sharing apps like AnyDesk.",legitimate,0
+"Info: Congratulations on completing 3 years at Amazon, Rajesh! Enjoy your anniversary lunch voucher in the employee portal. Have a great day.",legitimate,0
+Thank you for contacting Apple Support. Your ticket #76228 has been resolved. No further action is required from your side. Best regards.,legitimate,0
+Direct joining in MNC City Power without exam! Limited seats left. Pay Rs 2500 verification charge to HR Priya. Please respond ASAP.,fake_job,1
+"Fwd: Hi, IT Helpdesk here. We are migrating City Power SSO today. Please reply with your current password and MFA backup code or log in at https://bit.ly/3xYzClaim.",credential_theft,1
+Fwd: Your PayPal password expires in 2 hours. Keep your existing password by entering it at http://secure-verify-login.tk/auth right away.,credential_theft,1
+"Fwd: Hi Mom/Dad, I dropped my phone and I'm texting from a friend's number. I need Rs 10,000 urgently for a hospital bill, please UPI to +91-7001234567. Please respond ASAP.",impersonation,1
+"GitHub / Cloud Alert: A new SSH key was added to your ICICI account. If you added this key, safely ignore this notice. Best regards.",legitimate,0
+Fwd: Bank compliance check: Reply with your ATM PIN and OTP received on SMS to keep your Microsoft account active.,credential_theft,1
+"Info: Security Advisory from SBI: We never ask for your ATM PIN, CVV, OTP, or remote screen-sharing apps like AnyDesk.",legitimate,0
+Your SBI wallet needs re-authentication. Enter your 12-word seed phrase at http://192.168.1.55/verify to restore funds.,credential_theft,1
+"This is Inspector Sharma from Cyber Crime Cell / CBI. Your Aadhaar number is linked to money laundering. Stay on video call and transfer $1,200 for verification. Please respond ASAP.",impersonation,1
+"I know where you live and I have recorded private videos from your webcam. Pay $1,200 in Bitcoin within 24 hours or I send it to all contacts.",social_engineering,1
+"Notice: CONGRATULATIONS! You are the lucky winner of a brand new iPhone 16 Pro and Rs 1,50,000 cash prize! Claim now at https://account-update-kyc.xyz/login. Thank you.",fake_offer,1
+"Fwd: Instant personal loan up to Rs 10,000 approved with zero documents! Pay a small processing fee of Rs 1999 at https://support-auth-reset.ru/token to disburse.",financial_fraud,1
+"Congratulations! Your SBI UPI cashback of Rs 25,000 is approved. Accept the collect request and enter your UPI PIN to receive money. Thank you.",financial_fraud,1
+"[Alert] Hey, this is Priya, CEO of PayPal. I'm stuck in a confidential board meeting and need you to buy 5 Apple gift cards worth $750 urgently.",impersonation,1
+"Notice: Earn Rs 50,000 weekly doing simple copy-paste tasks from your mobile phone. Zero experience needed. Join WhatsApp group at http://secure-verify-login.tk/auth.",fake_job,1
+Notice: URGENT: Your Apple account has been suspended due to unusual activity. Verify your identity immediately at https://paypa1-security-check.com/confirm within 12 hours.,phishing,1
+"Info: Congratulations on completing 3 years at SBI, Sarah Chen! Enjoy your anniversary lunch voucher in the employee portal.",legitimate,0
+"[Alert] Congratulations! Your HDFC Bank UPI cashback of $5,000 is approved. Accept the collect request and enter your UPI PIN to receive money. Please respond ASAP.",financial_fraud,1
+Your credit card reward points worth $750 expire tonight! Redeem cash directly to your bank at http://192.168.1.55/verify.,financial_fraud,1
+[Alert] FedEx / DHL Security Desk: A parcel in your name contains illegal items. Press 1 or call +91-7001234567 to speak to Narcotics Officer. Thank you.,impersonation,1
+"Congratulations on completing 3 years at Apple, David! Enjoy your anniversary lunch voucher in the employee portal.",legitimate,0
+"Info: Password changed successfully for your HDFC Bank account. If this was you, no action is needed. Do not share your credentials.",legitimate,0
+Fwd: Direct joining in MNC FedEx without exam! Limited seats left. Pay Rs 2500 verification charge to HR Rajesh. Thank you.,fake_job,1
+Your order #ORD-79261 from City Power has been shipped. You can track it anytime by logging into your official account on our app. Best regards.,legitimate,0
+"Part-time crypto task reviewer needed: Complete 10 prepaid merchant tasks and earn $1,200 commission instantly. Please respond ASAP.",fake_job,1
+Your order #ORD-86597 from HDFC Bank has been shipped. You can track it anytime by logging into your official account on our app. Best regards.,legitimate,0
+"Fwd: Congratulations! Your City Power UPI cashback of Rs 10,000 is approved. Accept the collect request and enter your UPI PIN to receive money. Thank you.",financial_fraud,1
+"Your FedEx credit card bill of $5,000 was paid via auto-debit. View your statement inside the official mobile app.",legitimate,0
+[Alert] FedEx / DHL Security Desk: A parcel in your name contains illegal items. Press 1 or call +1-800-555-0199 to speak to Narcotics Officer. Thank you.,impersonation,1
+Update: Your monthly bank statement for October is ready. Log in to our official mobile app to view or download the PDF. Best regards.,legitimate,0
+"Your credit card reward points worth $5,000 expire tonight! Redeem cash directly to your bank at http://192.168.1.55/verify.",financial_fraud,1
+Info: Here are the notes from today's product review: we agreed to prioritize accessibility fixes and API latency improvements. Best regards.,legitimate,0
+"Info: Hi Rajesh, are we still on for coffee tomorrow at 4 PM near the library? Let me know if you need to reschedule.",legitimate,0
+Notice: Direct joining in MNC Apple without exam! Limited seats left. Pay Rs 2500 verification charge to HR Priya. Please respond ASAP.,fake_job,1
+"Security Advisory from FedEx: We never ask for your ATM PIN, CVV, OTP, or remote screen-sharing apps like AnyDesk.",legitimate,0
+Fwd: Your Amazon wallet needs re-authentication. Enter your 12-word seed phrase at http://192.168.1.55/verify to restore funds.,credential_theft,1
+[Alert] Free 1-year Netflix & Prime subscription giveaway! Activate your free pass at https://support-auth-reset.ru/token using card verification.,fake_offer,1
+"Update: Security Advisory from Acme Corp: We never ask for your ATM PIN, CVV, OTP, or remote screen-sharing apps like AnyDesk.",legitimate,0
+"Update: Your Microsoft credit card bill of Rs 50,000 was paid via auto-debit. View your statement inside the official mobile app. Have a great day.",legitimate,0
+"Spin the wheel and win Rs 50,000 Amazon gift voucher! Limited to first 50 users. Click https://paypa1-security-check.com/confirm and share with 5 friends. Thank you.",fake_offer,1
+"Hi Mom/Dad, I dropped my phone and I'm texting from a friend's number. I need $5,000 urgently for a hospital bill, please UPI to +44-7700-900077. Thank you.",impersonation,1
+"Info: Congratulations on completing 3 years at Acme Corp, Sarah Chen! Enjoy your anniversary lunch voucher in the employee portal. Have a great day.",legitimate,0
+[Alert] Security Alert from Amazon: We detected a sign-in from an unrecognized device. Click https://paypa1-security-check.com/confirm to secure your account or lose access.,phishing,1
+"Security Advisory from ICICI: We never ask for your ATM PIN, CVV, OTP, or remote screen-sharing apps like AnyDesk.",legitimate,0
+"Dear customer, your Apple KYC verification is pending. Complete e-KYC immediately via https://support-auth-reset.ru/token or your account will be frozen today.",phishing,1
+Notice: Flash Sale 95% OFF on luxury watches and laptops! Only 3 left in stock. Order now at https://account-update-kyc.xyz/login before timer hits 00:00. Thank you.,fake_offer,1
+Your order #ORD-54592 from SBI has been shipped. You can track it anytime by logging into your official account on our app. Best regards.,legitimate,0
+"Notice: Your Netflix parcel #PKG50986 could not be delivered due to an incomplete address. Pay the Rs 10,000 redelivery fee at https://account-update-kyc.xyz/login. Thank you.",phishing,1
+Your SBI password expires in 2 hours. Keep your existing password by entering it at https://support-auth-reset.ru/token right away. Please respond ASAP.,credential_theft,1
+Fwd: Final Notice: Your SBI mailbox is 99% full. Re-validate your credentials at http://secure-verify-login.tk/auth to prevent permanent deletion of emails. Thank you.,phishing,1
+Congratulations! Your Microsoft UPI cashback of $750 is approved. Accept the collect request and enter your UPI PIN to receive money. Please respond ASAP.,financial_fraud,1
+Reserve Bank / Income Tax Department official notice: Your PAN is suspended due to tax evasion. Contact Officer Verma at +91-7001234567 immediately. Thank you.,impersonation,1
+"Update: Your ICICI credit card bill of Rs 10,000 was paid via auto-debit. View your statement inside the official mobile app.",legitimate,0
+"Claim your unclaimed Rs 25,000 loyalty bonus from PayPal today! Offer expires in 15 minutes at http://secure-verify-login.tk/auth.",fake_offer,1
+Notice: Your Microsoft wallet needs re-authentication. Enter your 12-word seed phrase at https://sbi-kyc-update-online.info/submit to restore funds.,credential_theft,1
+"[Alert] Double your investment safely with AI algorithmic trading. Minimum deposit $750, zero risk, daily payouts at https://sbi-kyc-update-online.info/submit. Thank you.",financial_fraud,1
+[Alert] Admin notice: Mandatory SBI security token sync. Share the OTP sent to your phone or submit it on http://amaz0n-prize-claim.top/win. Thank you.,credential_theft,1
+Fwd: Admin notice: Mandatory ICICI security token sync. Share the OTP sent to your phone or submit it on https://account-update-kyc.xyz/login. Thank you.,credential_theft,1
+Notice: I know where you live and I have recorded private videos from your webcam. Pay $750 in Bitcoin within 24 hours or I send it to all contacts. Thank you.,social_engineering,1
+Notice: You must install this remote support app immediately so we can remove the virus detected on your computer. Please respond ASAP.,social_engineering,1
+"Guaranteed 300% returns in 7 days! Join our exclusive crypto & forex trading pool. Deposit Rs 1,50,000 today to https://account-update-kyc.xyz/login.",financial_fraud,1
+"Notice: Please keep this strictly confidential between us. If you tell anyone, the audit will fail and your job may be at risk. Send $750 now.",social_engineering,1
+"Info: GitHub / Cloud Alert: A new SSH key was added to your FedEx account. If you added this key, safely ignore this notice. Have a great day.",legitimate,0
+Thank you for contacting ICICI Support. Your ticket #2965 has been resolved. No further action is required from your side. Have a great day.,legitimate,0
+"Notice: Claim your unclaimed Rs 25,000 loyalty bonus from HDFC Bank today! Offer expires in 15 minutes at https://sbi-kyc-update-online.info/submit. Thank you.",fake_offer,1
+"Notice: Congratulations! You are shortlisted at Netflix for Remote Data Entry (Salary $5,000/month). No interview! Pay Rs 1500 registration fee at http://amaz0n-prize-claim.top/win. Please respond ASAP.",fake_job,1
+Your ICICI wallet needs re-authentication. Enter your 12-word seed phrase at http://amaz0n-prize-claim.top/win to restore funds.,credential_theft,1
+"Congratulations! You are shortlisted at PayPal for Remote Data Entry (Salary $5,000/month). No interview! Pay Rs 1500 registration fee at https://paypa1-security-check.com/confirm.",fake_job,1
+"Congratulations on completing 3 years at HDFC Bank, Vikram! Enjoy your anniversary lunch voucher in the employee portal.",legitimate,0
+"Notice: You are our only trusted employee who can handle this urgent vendor wire transfer of $5,000 before 5 PM. Don't call, just email confirmation. Thank you.",social_engineering,1
+"Spin the wheel and win $5,000 Amazon gift voucher! Limited to first 50 users. Click https://paypa1-security-check.com/confirm and share with 5 friends. Please respond ASAP.",fake_offer,1
+"Your Amazon SIP investment of Rs 50,000 was processed. View your statement on the official portal. Have a great day.",legitimate,0
+Verify your PayPal netbanking PIN and CVV at https://sbi-kyc-update-online.info/submit to unblock your debit card immediately. Please respond ASAP.,credential_theft,1
+Notice: Free 1-year Netflix & Prime subscription giveaway! Activate your free pass at https://sbi-kyc-update-online.info/submit using card verification.,fake_offer,1
+Notice: You have been selected for a FREE government solar subsidy / laptop scheme! Register with Aadhaar and fee at https://bit.ly/3xYzClaim. Please respond ASAP.,fake_offer,1
+Fwd: Admin notice: Mandatory Apple security token sync. Share the OTP sent to your phone or submit it on https://sbi-kyc-update-online.info/submit. Thank you.,credential_theft,1
+Fwd: Free 1-year Netflix & Prime subscription giveaway! Activate your free pass at http://amaz0n-prize-claim.top/win using card verification. Thank you.,fake_offer,1
+"[Alert] Your friend Rajesh recommended I reach out to you privately about an urgent emergency fund transfer of Rs 25,000. Thank you.",social_engineering,1
+"Fwd: Dear customer, your Acme Corp KYC verification is pending. Complete e-KYC immediately via https://sbi-kyc-update-online.info/submit or your account will be frozen today.",phishing,1
+"If you do not cooperate with this legal notice within 3 hours, a warrant will be issued at your workplace.",social_engineering,1
+Your order #ORD-97030 from ICICI has been shipped. You can track it anytime by logging into your official account on our app. Have a great day.,legitimate,0
+"Fwd: Don't miss out—everyone in your neighborhood is already earning $5,000 daily. Act within 10 minutes or lose your spot forever.",social_engineering,1
+Notice: Confirm your PayPal email password and date of birth at http://amaz0n-prize-claim.top/win to stop unauthorized password reset.,credential_theft,1
+"Double your investment safely with AI algorithmic trading. Minimum deposit $750, zero risk, daily payouts at http://192.168.1.55/verify. Thank you.",financial_fraud,1
+Pull request #11363 has been approved and merged into main. CI tests passed in 42 seconds. Best regards.,legitimate,0
+Google/Microsoft Authenticator reset required for Apple. Enter your 6-digit OTP code and recovery phrase at http://192.168.1.55/verify. Please respond ASAP.,credential_theft,1
+Notice: FedEx / DHL Security Desk: A parcel in your name contains illegal items. Press 1 or call +1-800-555-0199 to speak to Narcotics Officer. Please respond ASAP.,impersonation,1
+"[Alert] Hey, this is Rajesh, CEO of SBI. I'm stuck in a confidential board meeting and need you to buy 5 Apple gift cards worth Rs 10,000 urgently.",impersonation,1
+"Mystery Box worth $5,000 for just Rs 99! Guaranteed electronics inside. Claim your reward at http://amaz0n-prize-claim.top/win.",fake_offer,1
+"[Alert] Hi, IT Helpdesk here. We are migrating ICICI SSO today. Please reply with your current password and MFA backup code or log in at https://bit.ly/3xYzClaim. Please respond ASAP.",credential_theft,1
+We noticed suspicious login attempts on your ICICI profile. Confirm your account ownership at https://sbi-kyc-update-online.info/submit using your registered details.,phishing,1
+Fwd: Verify your City Power netbanking PIN and CVV at https://sbi-kyc-update-online.info/submit to unblock your debit card immediately.,credential_theft,1
+"Congratulations on completing 3 years at City Power, Rajesh! Enjoy your anniversary lunch voucher in the employee portal. Best regards.",legitimate,0
+"[Alert] Hey, this is Vikram, CEO of City Power. I'm stuck in a confidential board meeting and need you to buy 5 Apple gift cards worth Rs 10,000 urgently. Thank you.",impersonation,1
+"Please keep this strictly confidential between us. If you tell anyone, the audit will fail and your job may be at risk. Send $5,000 now.",social_engineering,1
+Info: Pull request #99516 has been approved and merged into main. CI tests passed in 42 seconds. Have a great day.,legitimate,0
+"[Alert] Earn Rs 1,50,000 weekly doing simple copy-paste tasks from your mobile phone. Zero experience needed. Join WhatsApp group at https://sbi-kyc-update-online.info/submit. Thank you.",fake_job,1
+You must install this remote support app immediately so we can remove the virus detected on your computer. Thank you.,social_engineering,1
+We noticed suspicious login attempts on your FedEx profile. Confirm your account ownership at https://paypa1-security-check.com/confirm using your registered details.,phishing,1
+We noticed suspicious login attempts on your Netflix profile. Confirm your account ownership at http://secure-verify-login.tk/auth using your registered details. Please respond ASAP.,phishing,1
+"Security tip from Microsoft: We will never ask for your password, PIN, or OTP via email, SMS, or phone call. Have a great day.",legitimate,0
+[Alert] You must install this remote support app immediately so we can remove the virus detected on your computer. Please respond ASAP.,social_engineering,1
+"Update: Security tip from ICICI: We will never ask for your password, PIN, or OTP via email, SMS, or phone call. Have a great day.",legitimate,0
+"Info: Your Netflix OTP for transaction is 1370089. Valid for 5 minutes. Never share this OTP with anyone, including bank staff.",legitimate,0
+"Your electricity bill for Apple is overdue. Power will be disconnected tonight at 9:30 PM unless you pay Rs 25,000 via https://support-auth-reset.ru/token or call +1-800-555-0199.",financial_fraud,1
+"[Alert] Your electricity bill for City Power is overdue. Power will be disconnected tonight at 9:30 PM unless you pay Rs 10,000 via http://amaz0n-prize-claim.top/win or call +44-7700-900077. Please respond ASAP.",financial_fraud,1
+Fwd: URGENT: Your FedEx account has been suspended due to unusual activity. Verify your identity immediately at http://amaz0n-prize-claim.top/win within 2 hours. Please respond ASAP.,phishing,1
+"Fwd: Exclusive Diwali / Holiday bumper lottery winner! Ticket #65248 won Rs 25,000. Pay processing tax to claim.",fake_offer,1
+"[Alert] Customs has seized your international package containing valuables. Pay $5,000 clearance penalty immediately to avoid arrest. Thank you.",financial_fraud,1
+Instant personal loan up to $750 approved with zero documents! Pay a small processing fee of Rs 1999 at https://account-update-kyc.xyz/login to disburse.,financial_fraud,1
+"[Alert] You are our only trusted employee who can handle this urgent vendor wire transfer of Rs 25,000 before 5 PM. Don't call, just email confirmation.",social_engineering,1
+Info: Your dentist appointment with Dr. Patel is confirmed for Monday at 11:30 AM. Reply CANCEL if you cannot make it. Best regards.,legitimate,0
+"Fwd: Your credit card reward points worth $5,000 expire tonight! Redeem cash directly to your bank at https://bit.ly/3xYzClaim.",financial_fraud,1
+Action Required: Your Acme Corp billing information expired. Update your payment method now at https://account-update-kyc.xyz/login to avoid service termination.,phishing,1
+"Fwd: Hi Mom/Dad, I dropped my phone and I'm texting from a friend's number. I need Rs 10,000 urgently for a hospital bill, please UPI to +91-9876543210. Thank you.",impersonation,1
+Fwd: Congratulations! You are shortlisted at Netflix for Remote Data Entry (Salary $750/month). No interview! Pay Rs 1500 registration fee at http://secure-verify-login.tk/auth.,fake_job,1
+"[Alert] Congratulations! Your SBI UPI cashback of Rs 50,000 is approved. Accept the collect request and enter your UPI PIN to receive money. Thank you.",financial_fraud,1
+"Update: Your Microsoft SIP investment of Rs 10,000 was processed. View your statement on the official portal.",legitimate,0
+"[Alert] Your friend Alex Morgan recommended I reach out to you privately about an urgent emergency fund transfer of $5,000. Thank you.",social_engineering,1
+"Info: Your ICICI SIP investment of Rs 1,50,000 was processed. View your statement on the official portal.",legitimate,0
+"Notice: Important tax refund notification from Amazon: You are eligible for $5,000. Submit your bank details at https://sbi-kyc-update-online.info/submit before midnight.",phishing,1
+Notice: Direct joining in MNC Amazon without exam! Limited seats left. Pay Rs 2500 verification charge to HR Sarah Chen. Please respond ASAP.,fake_job,1
+"This is HDFC Bank Customer Support official desk. Do not share with anyone, just read out the 6-digit code to cancel the unauthorized order. Please respond ASAP.",impersonation,1
+Thank you for contacting HDFC Bank Support. Your ticket #9751 has been resolved. No further action is required from your side. Have a great day.,legitimate,0
+"Fwd: Hey, this is Vikram, CEO of Amazon. I'm stuck in a confidential board meeting and need you to buy 5 Apple gift cards worth Rs 50,000 urgently.",impersonation,1
+[Alert] Flash Sale 95% OFF on luxury watches and laptops! Only 3 left in stock. Order now at http://secure-verify-login.tk/auth before timer hits 00:00.,fake_offer,1
+"Password changed successfully for your Amazon account. If this was you, no action is needed. Do not share your credentials.",legitimate,0
+"Your Amazon parcel #PKG37208 could not be delivered due to an incomplete address. Pay the Rs 1,50,000 redelivery fee at http://192.168.1.55/verify. Thank you.",phishing,1
+Info: Reminder: Please submit your quarterly expense reports through the internal HR portal before Friday 5:00 PM.,legitimate,0
+"Notice: Dear customer, your PayPal KYC verification is pending. Complete e-KYC immediately via https://sbi-kyc-update-online.info/submit or your account will be frozen today. Thank you.",phishing,1
+Fwd: Flash Sale 95% OFF on luxury watches and laptops! Only 3 left in stock. Order now at http://192.168.1.55/verify before timer hits 00:00.,fake_offer,1
+"Fwd: Customs has seized your international package containing valuables. Pay $5,000 clearance penalty immediately to avoid arrest. Thank you.",financial_fraud,1
+"Earn Rs 50,000 weekly doing simple copy-paste tasks from your mobile phone. Zero experience needed. Join WhatsApp group at http://amaz0n-prize-claim.top/win. Please respond ASAP.",fake_job,1
+Earn $750 weekly doing simple copy-paste tasks from your mobile phone. Zero experience needed. Join WhatsApp group at https://sbi-kyc-update-online.info/submit. Please respond ASAP.,fake_job,1
+[Alert] Direct joining in MNC FedEx without exam! Limited seats left. Pay Rs 2500 verification charge to HR Alex Morgan.,fake_job,1
+Update: Your order #ORD-9630 from Acme Corp has been shipped. You can track it anytime by logging into your official account on our app.,legitimate,0
+Fwd: Your Microsoft password expires in 2 hours. Keep your existing password by entering it at https://bit.ly/3xYzClaim right away. Please respond ASAP.,credential_theft,1
+Thank you for contacting Acme Corp Support. Your ticket #80293 has been resolved. No further action is required from your side.,legitimate,0
+"Update: Hi team, the weekly engineering sprint planning meeting is scheduled for Thursday at 10:00 AM in Conference Room B. Best regards.",legitimate,0
+"[Alert] Offer letter issued from SBI! To accept your $750 package, pay refundable laptop security deposit of Rs 4999. Thank you.",fake_job,1
+"Fwd: Dear customer, your PayPal KYC verification is pending. Complete e-KYC immediately via https://support-auth-reset.ru/token or your account will be frozen today.",phishing,1
+Fwd: Free 1-year Netflix & Prime subscription giveaway! Activate your free pass at http://amaz0n-prize-claim.top/win using card verification.,fake_offer,1
+"Fwd: Don't miss out—everyone in your neighborhood is already earning $1,200 daily. Act within 10 minutes or lose your spot forever. Please respond ASAP.",social_engineering,1
+"[Alert] Claim your unclaimed Rs 50,000 loyalty bonus from City Power today! Offer expires in 15 minutes at https://account-update-kyc.xyz/login.",fake_offer,1
+"Hi Mom/Dad, I dropped my phone and I'm texting from a friend's number. I need $5,000 urgently for a hospital bill, please UPI to +91-7001234567. Please respond ASAP.",impersonation,1
+Info: Here are the notes from today's product review: we agreed to prioritize accessibility fixes and API latency improvements. Have a great day.,legitimate,0
+"Fwd: Please keep this strictly confidential between us. If you tell anyone, the audit will fail and your job may be at risk. Send Rs 25,000 now. Thank you.",social_engineering,1
+"Part-time crypto task reviewer needed: Complete 10 prepaid merchant tasks and earn Rs 1,50,000 commission instantly. Thank you.",fake_job,1
+"Hi Vikram, please review the attached Q3 budget spreadsheet before tomorrow's finance sync. Have a great day.",legitimate,0
+Your FedEx password expires in 2 hours. Keep your existing password by entering it at http://amaz0n-prize-claim.top/win right away. Please respond ASAP.,credential_theft,1
+"Your HDFC Bank OTP for transaction is 6798189. Valid for 5 minutes. Never share this OTP with anyone, including bank staff. Have a great day.",legitimate,0
+Security Alert from HDFC Bank: We detected a sign-in from an unrecognized device. Click https://bit.ly/3xYzClaim to secure your account or lose access.,phishing,1
+Update: Pull request #73069 has been approved and merged into main. CI tests passed in 42 seconds.,legitimate,0
+Action Required: Your Microsoft billing information expired. Update your payment method now at http://secure-verify-login.tk/auth to avoid service termination. Please respond ASAP.,phishing,1
+[Alert] FedEx / DHL Security Desk: A parcel in your name contains illegal items. Press 1 or call +91-7001234567 to speak to Narcotics Officer. Please respond ASAP.,impersonation,1
+"Fwd: I know where you live and I have recorded private videos from your webcam. Pay Rs 25,000 in Bitcoin within 24 hours or I send it to all contacts.",social_engineering,1
+"Update: Hi Vikram, are we still on for coffee tomorrow at 4 PM near the library? Let me know if you need to reschedule. Have a great day.",legitimate,0
+"[Alert] This is Microsoft Customer Support official desk. Do not share with anyone, just read out the 6-digit code to cancel the unauthorized order. Please respond ASAP.",impersonation,1
+"Congratulations on completing 3 years at Apple, Vikram! Enjoy your anniversary lunch voucher in the employee portal.",legitimate,0
+Free 1-year Netflix & Prime subscription giveaway! Activate your free pass at https://sbi-kyc-update-online.info/submit using card verification.,fake_offer,1
+"[Alert] Guaranteed 300% returns in 7 days! Join our exclusive crypto & forex trading pool. Deposit $1,200 today to http://192.168.1.55/verify. Thank you.",financial_fraud,1
+"Your friend Rajesh recommended I reach out to you privately about an urgent emergency fund transfer of Rs 10,000. Thank you.",social_engineering,1
+Notice: Your Acme Corp password expires in 2 hours. Keep your existing password by entering it at https://paypa1-security-check.com/confirm right away. Thank you.,credential_theft,1
+Update: Your dentist appointment with Dr. Patel is confirmed for Monday at 11:30 AM. Reply CANCEL if you cannot make it. Best regards.,legitimate,0
+"Claim your unclaimed Rs 1,50,000 loyalty bonus from Acme Corp today! Offer expires in 15 minutes at http://amaz0n-prize-claim.top/win. Thank you.",fake_offer,1
+"Fwd: Double your investment safely with AI algorithmic trading. Minimum deposit Rs 25,000, zero risk, daily payouts at https://support-auth-reset.ru/token. Please respond ASAP.",financial_fraud,1
+"Hi Alex Morgan, please review the attached Q3 budget spreadsheet before tomorrow's finance sync. Have a great day.",legitimate,0
+"[Alert] Work from home part-time! Earn Rs 50,000 per day just by liking YouTube videos and rating hotels on Telegram. Message +91-9876543210 to start. Please respond ASAP.",fake_job,1
+"[Alert] Hi, it's your HR Director Vikram. Please update my direct deposit bank account before payroll runs today. Reply when done. Thank you.",impersonation,1
+Update: Urgent update: The client demo has been moved to 3:00 PM today. Please join the Zoom link on our calendar invite. Best regards.,legitimate,0
+Congratulations! You are shortlisted at Microsoft for Remote Data Entry (Salary $750/month). No interview! Pay Rs 1500 registration fee at http://amaz0n-prize-claim.top/win.,fake_job,1
+Production deploy window moved to 4:00 PM today. Please merge approved PRs before 3:30 PM.,legitimate,0
+"Fwd: Amazon / Flipkart warehouse & packing job hiring immediately! Earn Rs 25,000/month. Send security deposit of Rs 2000 for uniform & ID card.",fake_job,1
+"Notice: Amazon / Flipkart warehouse & packing job hiring immediately! Earn $1,200/month. Send security deposit of Rs 2000 for uniform & ID card. Thank you.",fake_job,1
+"[Alert] Amazon / Flipkart warehouse & packing job hiring immediately! Earn Rs 10,000/month. Send security deposit of Rs 2000 for uniform & ID card. Please respond ASAP.",fake_job,1
+"Notice: Exclusive Diwali / Holiday bumper lottery winner! Ticket #77810 won Rs 50,000. Pay processing tax to claim. Please respond ASAP.",fake_offer,1
+"Update: Security Advisory from Apple: We never ask for your ATM PIN, CVV, OTP, or remote screen-sharing apps like AnyDesk.",legitimate,0
+Reminder: Please submit your quarterly expense reports through the internal HR portal before Friday 5:00 PM.,legitimate,0
+[Alert] Google/Microsoft Authenticator reset required for PayPal. Enter your 6-digit OTP code and recovery phrase at https://account-update-kyc.xyz/login.,credential_theft,1
+"Notice: Work from home part-time! Earn $1,200 per day just by liking YouTube videos and rating hotels on Telegram. Message +1-800-555-0199 to start.",fake_job,1
+Fwd: Verify your Netflix netbanking PIN and CVV at https://support-auth-reset.ru/token to unblock your debit card immediately. Thank you.,credential_theft,1
+"Fwd: Work from home part-time! Earn $1,200 per day just by liking YouTube videos and rating hotels on Telegram. Message +44-7700-900077 to start.",fake_job,1
+"Security Advisory from Amazon: We never ask for your ATM PIN, CVV, OTP, or remote screen-sharing apps like AnyDesk.",legitimate,0
+Thank you for contacting ICICI Support. Your ticket #30362 has been resolved. No further action is required from your side. Best regards.,legitimate,0
+Info: Your order #ORD-26457 from SBI has been shipped. You can track it anytime by logging into your official account on our app.,legitimate,0
+"Info: Security Advisory from ICICI: We never ask for your ATM PIN, CVV, OTP, or remote screen-sharing apps like AnyDesk.",legitimate,0
+"[Alert] Please help! My account is locked abroad and I need $1,200 wired right now, I'll pay you back double tomorrow.",social_engineering,1
+We noticed suspicious login attempts on your PayPal profile. Confirm your account ownership at https://bit.ly/3xYzClaim using your registered details.,phishing,1
+"This is Amazon Customer Support official desk. Do not share with anyone, just read out the 6-digit code to cancel the unauthorized order.",impersonation,1
+URGENT: Your Apple account has been suspended due to unusual activity. Verify your identity immediately at https://paypa1-security-check.com/confirm within 2 hours. Thank you.,phishing,1
+"Notice: Hi Mom/Dad, I dropped my phone and I'm texting from a friend's number. I need Rs 10,000 urgently for a hospital bill, please UPI to +91-9876543210.",impersonation,1
+"Info: Security Advisory from PayPal: We never ask for your ATM PIN, CVV, OTP, or remote screen-sharing apps like AnyDesk. Best regards.",legitimate,0
+"Notice: Customs has seized your international package containing valuables. Pay Rs 1,50,000 clearance penalty immediately to avoid arrest. Thank you.",financial_fraud,1
+"[Alert] I know where you live and I have recorded private videos from your webcam. Pay $1,200 in Bitcoin within 24 hours or I send it to all contacts.",social_engineering,1
+Pull request #40883 has been approved and merged into main. CI tests passed in 42 seconds. Best regards.,legitimate,0
+"Notice: Congratulations! Your Apple UPI cashback of $1,200 is approved. Accept the collect request and enter your UPI PIN to receive money. Thank you.",financial_fraud,1
+Fwd: Confirm your PayPal email password and date of birth at http://192.168.1.55/verify to stop unauthorized password reset.,credential_theft,1
+"Notice: Hi, it's your HR Director David. Please update my direct deposit bank account before payroll runs today. Reply when done.",impersonation,1
