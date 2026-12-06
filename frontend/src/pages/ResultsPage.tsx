@@ -215,47 +215,81 @@ export function ResultsPage() {
       {/* Trust Breakdown / Scam DNA */}
       <section aria-label="Trust Breakdown" className="surface-card rounded-xl p-5 space-y-3">
         <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-          Trust Breakdown (Scam DNA)
+          Trust Breakdown &amp; Scam DNA
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {(() => {
-            const contentHits = result.indicators.filter(
-              (i) => i.layer === 'rule_engine' && !i.indicator_type.includes('sender') && !i.indicator_type.includes('spf') && !i.indicator_type.includes('dkim')
+            const sumWeight = (list: typeof result.indicators) =>
+              Math.min(100, Math.round(list.reduce((acc, item) => acc + item.weight, 0)));
+
+            const behaviorHits = result.indicators.filter(
+              (i) =>
+                i.indicator_type.includes('urgency') ||
+                i.indicator_type.includes('secrecy') ||
+                i.indicator_type.includes('remote_access') ||
+                i.indicator_type.includes('prompt_injection')
+            );
+            const senderHits = result.indicators.filter(
+              (i) =>
+                i.indicator_type.includes('sender') ||
+                i.indicator_type.includes('spf') ||
+                i.indicator_type.includes('dkim') ||
+                i.indicator_type.includes('impersonation')
             );
             const urlHits = result.indicators.filter((i) => i.layer === 'url_analyzer');
-            const senderHits = result.indicators.filter(
-              (i) => i.indicator_type.includes('sender') || i.indicator_type.includes('spf') || i.indicator_type.includes('dkim') || i.indicator_type.includes('impersonation')
+            const contentHits = result.indicators.filter(
+              (i) => i.layer === 'rule_engine' && !behaviorHits.includes(i) && !senderHits.includes(i)
             );
             const intelFlagged = result.threat_intel.some((t) => t.verdict === 'malicious' || t.verdict === 'suspicious');
             const intelAvail = result.threat_intel.some((t) => t.status === 'available');
+
             const pillars = [
               {
-                label: 'Content & Language',
+                label: 'Content',
                 status: contentHits.length > 0 ? `${contentHits.length} indicator(s)` : 'No rules triggered',
                 flagged: contentHits.length > 0,
+                pct: sumWeight(contentHits),
               },
               {
                 label: 'URL & Domain',
                 status: urlHits.length > 0 ? `${urlHits.length} indicator(s)` : result.analyzed_urls.length > 0 ? 'Checked (0 flags)' : 'No URL provided',
                 flagged: urlHits.length > 0,
+                pct: sumWeight(urlHits),
               },
               {
-                label: 'Sender & Identity',
+                label: 'Sender',
                 status: senderHits.length > 0 ? `${senderHits.length} anomaly(s)` : 'No sender flags',
                 flagged: senderHits.length > 0,
+                pct: sumWeight(senderHits),
               },
               {
-                label: 'External Threat Intel',
+                label: 'Behavior',
+                status: behaviorHits.length > 0 ? `${behaviorHits.length} tactic(s)` : 'No pressure tactics',
+                flagged: behaviorHits.length > 0,
+                pct: sumWeight(behaviorHits),
+              },
+              {
+                label: 'Threat Intel',
                 status: intelFlagged ? 'Malicious / Suspicious' : intelAvail ? 'Available (no match)' : 'Unavailable / Skipped',
                 flagged: intelFlagged,
+                pct: intelFlagged ? 100 : 0,
               },
             ];
             return pillars.map((p) => (
               <div
                 key={p.label}
-                className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] space-y-1"
+                className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] space-y-2"
               >
-                <div className="text-xs font-semibold text-[var(--text-secondary)]">{p.label}</div>
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-xs font-semibold text-[var(--text-secondary)]">{p.label}</span>
+                  <span className="text-[10px] font-mono text-[var(--text-tertiary)]">{p.pct}%</span>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-[var(--bg-muted)] overflow-hidden" aria-hidden="true">
+                  <div
+                    className={`h-full rounded-full ${p.flagged ? 'bg-rose-500' : 'bg-emerald-500'}`}
+                    style={{ width: `${Math.max(4, p.pct)}%` }}
+                  />
+                </div>
                 <div className={`text-xs font-bold ${p.flagged ? 'text-rose-500' : 'text-emerald-500'}`}>
                   {p.status}
                 </div>
