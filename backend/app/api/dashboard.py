@@ -48,7 +48,11 @@ def _provider_health_map() -> dict[str, str]:
         "ml_classifier": "online",
         "virustotal": "configured" if settings.VIRUSTOTAL_API_KEY else "unconfigured",
         "google_safe_browsing": "configured" if settings.GOOGLE_SAFE_BROWSING_API_KEY else "unconfigured",
-        "llm_reasoning": f"configured ({settings.LLM_MODEL})" if settings.LLM_PROVIDER == "openai" and settings.LLM_API_KEY else "deterministic_fallback",
+        "llm_reasoning": (
+            f"configured ({settings.LLM_PROVIDER}:{settings.LLM_MODEL})"
+            if settings.LLM_PROVIDER.lower() in ("openai", "gemini") and settings.LLM_API_KEY
+            else "deterministic_fallback"
+        ),
     }
 
 

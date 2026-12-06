@@ -11,7 +11,7 @@ import type {
   UserSettings,
 } from '../types/api';
 
-const API_BASE = '/api/v1';
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/+$/, '');
 
 let authToken: string | null = localStorage.getItem('scamshield_token');
 
@@ -61,7 +61,15 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   if (res.status === 204) {
     return undefined as T;
   }
-  return res.json() as Promise<T>;
+  const raw = await res.text();
+  if (!raw) {
+    throw new Error('Empty response from server. Ensure the backend API is running.');
+  }
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    throw new Error('Server returned an unexpected non-JSON response. Check your API URL.');
+  }
 }
 
 export const api = {

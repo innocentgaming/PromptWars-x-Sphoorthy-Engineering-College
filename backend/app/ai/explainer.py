@@ -128,7 +128,8 @@ async def generate_explanation(
     )
 
     settings = get_settings()
-    if settings.LLM_PROVIDER.lower() != "openai" or not settings.LLM_API_KEY:
+    provider = settings.LLM_PROVIDER.lower()
+    if provider not in ("openai", "gemini") or not settings.LLM_API_KEY:
         return base
 
     system_prompt = (
@@ -150,23 +151,45 @@ async def generate_explanation(
 
     try:
         async with httpx.AsyncClient(timeout=settings.LLM_TIMEOUT_SECONDS) as client:
-            resp = await client.post(
-                f"{settings.LLM_BASE_URL.rstrip('/')}/chat/completions",
-                headers={"Authorization": f"Bearer {settings.LLM_API_KEY}"},
-                json={
-                    "model": settings.LLM_MODEL,
-                    "temperature": 0.1,
-                    "max_tokens": 350,
-                    "response_format": {"type": "json_object"},
-                    "messages": [
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": user_payload},
-                    ],
-                },
-            )
-            if resp.status_code != 200:
-                return base
-            content = resp.json()["choices"][0]["message"]["content"]
+            if provider == "gemini":
+                model_name = settings.LLM_MODEL if "gemini" in settings.LLM_MODEL.lower() else "gemini-2.0-flash"
+                endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+                resp = await client.post(
+                    endpoint,
+                    headers={"x-goog-api-key": settings.LLM_API_KEY},
+                    json={
+                        "systemInstruction": {"parts": [{"text": system_prompt}]},
+                        "contents": [{"role": "user", "parts": [{"text": user_payload}]}],
+                        "generationConfig": {
+                            "temperature": 0.1,
+                            "maxOutputTokens": 350,
+                            "responseMimeType": "application/json",
+                        },
+                    },
+                )
+                if resp.status_code != 200:
+                    return base
+                content = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+            else:
+                model_name = settings.LLM_MODEL
+                resp = await client.post(
+                    f"{settings.LLM_BASE_URL.rstrip('/')}/chat/completions",
+                    headers={"Authorization": f"Bearer {settings.LLM_API_KEY}"},
+                    json={
+                        "model": model_name,
+                        "temperature": 0.1,
+                        "max_tokens": 350,
+                        "response_format": {"type": "json_object"},
+                        "messages": [
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": user_payload},
+                        ],
+                    },
+                )
+                if resp.status_code != 200:
+                    return base
+                content = resp.json()["choices"][0]["message"]["content"]
+
             parsed = json.loads(content)
             return ExplainableSummary(
                 what_was_detected=str(parsed.get("what_was_detected") or base.what_was_detected),
@@ -175,7 +198,7 @@ async def generate_explanation(
                 uncertain_information=base.uncertain_information,
                 potential_impact=str(parsed.get("potential_impact") or base.potential_impact),
                 recommended_actions=base.recommended_actions,
-                ai_provider_used=f"llm:{settings.LLM_MODEL}",
+                ai_provider_used=f"llm:{provider}:{model_name}",
             )
-    except (httpx.HTTPError, KeyError, ValueError, TypeError):
+    except (httpx.HTTPError, KeyError, IndexError, ValueError, TypeError):
         return base

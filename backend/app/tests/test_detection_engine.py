@@ -179,3 +179,57 @@ def test_dataset_pipeline_dedup_provenance_and_no_domain_leakage(tmp_path) -> No
         1 for split in (train, val, test) if any("evil-bank.xyz" in r.text for r in split)
     )
     assert splits_with_evil == 1
+
+
+@pytest.mark.asyncio
+async def test_gemini_explainer_integration_and_grounding() -> None:
+    from unittest.mock import AsyncMock, MagicMock, patch
+    from app.ai.explainer import generate_explanation
+    from app.core.config import get_settings
+    from app.detection.ml_classifier import MLPrediction
+    from app.detection.safety_advisor import build_safety_guidance
+    from app.detection.scoring import RiskScoreResult
+
+    settings = get_settings()
+    orig_provider, orig_key = settings.LLM_PROVIDER, settings.LLM_API_KEY
+    settings.LLM_PROVIDER = "gemini"
+    settings.LLM_API_KEY = "test-gemini-key"
+    try:
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = {
+            "candidates": [
+                {
+                    "content": {
+                        "parts": [
+                            {
+                                "text": '{"what_was_detected":"High risk phishing detected","why_suspicious":"Suspicious URL","potential_impact":"Account takeover"}'
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+        mock_client = AsyncMock()
+        mock_client.__aenter__.return_value = mock_client
+        mock_client.post = AsyncMock(return_value=mock_resp)
+
+        score = RiskScoreResult(
+            risk_score=80,
+            risk_level="Critical",
+            scam_category="phishing",
+            confidence_level="High",
+            missing_information=[],
+            score_disclaimer="Heuristic index.",
+        )
+        guidance = build_safety_guidance("Critical", "phishing", "IN")
+        ml_pred = MLPrediction(available=True, scam_score=0.95, predicted_category="phishing", category_confidence=0.9, top_categories={})
+
+        with patch("app.ai.explainer.httpx.AsyncClient", return_value=mock_client):
+            summary = await generate_explanation("Verify OTP now", score, [], ml_pred, guidance)
+        assert summary.ai_provider_used == "llm:gemini:gemini-2.0-flash"
+        assert summary.what_was_detected == "High risk phishing detected"
+        assert summary.recommended_actions == list(guidance.emergency_actions) + list(guidance.general_awareness[:2]) + list(guidance.reporting_channels[:1])
+    finally:
+        settings.LLM_PROVIDER = orig_provider
+        settings.LLM_API_KEY = orig_key
