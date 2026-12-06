@@ -18,10 +18,18 @@ export function HistoryPage() {
   const [riskFilter, setRiskFilter] = useState('');
   const [modeFilter, setModeFilter] = useState('');
   const [search, setSearch] = useState(searchParams.get('search') || '');
+  const [debouncedSearch, setDebouncedSearch] = useState(searchParams.get('search') || '');
   const [dateFrom, setDateFrom] = useState('');
   const [sortBy, setSortBy] = useState('date_desc');
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
   const fetchHistory = useCallback(async () => {
     setLoading(true);
@@ -29,7 +37,7 @@ export function HistoryPage() {
       const res = await api.listScans({
         risk_level: riskFilter || undefined,
         scan_mode: modeFilter || undefined,
-        search: search || undefined,
+        search: debouncedSearch || undefined,
         date_from: dateFrom || undefined,
         sort_by: sortBy,
         limit: PAGE_SIZE,
@@ -40,7 +48,7 @@ export function HistoryPage() {
     } finally {
       setLoading(false);
     }
-  }, [riskFilter, modeFilter, search, dateFrom, sortBy, page]);
+  }, [riskFilter, modeFilter, debouncedSearch, dateFrom, sortBy, page]);
 
   useEffect(() => {
     fetchHistory();

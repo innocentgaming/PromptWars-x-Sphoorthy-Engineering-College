@@ -17,14 +17,22 @@ class Base(DeclarativeBase):
 def _create_engine():
     settings = get_settings()
     url = settings.DATABASE_URL
-    connect_args = {}
     if url.startswith("sqlite"):
-        connect_args = {"check_same_thread": False}
+        return create_async_engine(
+            url,
+            echo=settings.DEBUG,
+            future=True,
+            pool_pre_ping=True,
+            connect_args={"check_same_thread": False},
+        )
     return create_async_engine(
         url,
         echo=settings.DEBUG,
         future=True,
-        connect_args=connect_args,
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=20,
+        pool_recycle=1800,
     )
 
 
