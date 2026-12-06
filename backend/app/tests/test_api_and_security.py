@@ -10,7 +10,6 @@ from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
-import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 
 # Use an isolated temporary SQLite DB for tests
@@ -19,21 +18,12 @@ os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{_TEST_DB}"
 os.environ["RATE_LIMIT_PER_MINUTE"] = "500"
 os.environ["SCAN_RATE_LIMIT_PER_MINUTE"] = "100"
 
-from app.core.database import Base, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import db_models  # noqa: E402, F401
 from app.security.rate_limit import rate_limiter  # noqa: E402
 
 
-@pytest_asyncio.fixture(autouse=True)
-async def setup_db():
-    rate_limiter.reset()
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
-        await conn.run_sync(Base.metadata.create_all)
-    yield
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
+# Test DB setup and rate limiter reset are provided by conftest.py
 
 
 @pytest.mark.asyncio

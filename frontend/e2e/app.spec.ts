@@ -201,4 +201,76 @@ test.describe('ScamShield AI Landing & E2E Flow', () => {
     const lightRatio = await checkPrimaryContrast();
     expect(lightRatio).toBeGreaterThanOrEqual(4.5);
   });
+
+  test('covers journeys 13-18: empty scan, API failure recovery, feedback, mobile auth workflow, and user isolation', async ({ page }) => {
+    test.setTimeout(60000);
+    const userA = `iso_a_${Date.now()}@example.com`;
+    const userB = `iso_b_${Date.now()}@example.com`;
+
+    // Register User A
+    await page.goto('/register');
+    await page.getByLabel('Full Name').fill('Isolation User A');
+    await page.getByLabel('Email Address').fill(userA);
+    await page.getByLabel(/^Password$/i).fill('StrongPass!2026');
+    await page.getByRole('button', { name: 'Create Account' }).click();
+    await expect(page).toHaveURL(/\/dashboard/);
+
+    // 15. Empty scan submission stays on /scanner
+    await page.getByRole('link', { name: 'AI Scanner', exact: true }).click();
+    await expect(page).toHaveURL(/\/scanner/);
+    await page.getByRole('button', { name: 'Analyze Now' }).click();
+    await expect(page).toHaveURL(/\/scanner/);
+
+    // 14. API failure recovery: fail first scan with 500, verify alert, then recover
+    let failOnce = true;
+    await page.route('**/api/v1/scans', async (route) => {
+      if (route.request().method() === 'POST' && failOnce) {
+        failOnce = false;
+        await route.fulfill({
+          status: 500,
+          contentType: 'application/json',
+          body: JSON.stringify({ detail: 'Simulated upstream error' }),
+        });
+        return;
+      }
+      await route.continue();
+    });
+
+    await page
+      .getByLabel('Message or Email Content')
+      .fill('URGENT: Verify your SBI OTP at http://sbi-kyc-verify.xyz immediately.');
+    await page.getByRole('button', { name: 'Analyze Now' }).click();
+    await expect(page.getByRole('alert')).toBeVisible();
+
+    // Retry succeeds and persists to backend
+    await page.getByRole('button', { name: 'Analyze Now' }).click();
+    await expect(page).toHaveURL(/\/analysis\//, { timeout: 15000 });
+
+    // 17. Mobile responsive authenticated workflow (375x812)
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/dashboard');
+    await expect(page.getByText('Total Scans').first()).toBeVisible();
+    const mobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(mobileOverflow).toBe(false);
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    // 13. Expired/invalidated session redirects to /login
+    await page.evaluate(() => localStorage.removeItem('scamshield_token'));
+    await page.context().clearCookies();
+    await page.goto('/history');
+    await expect(page).toHaveURL(/\/login/);
+
+    // 18. User data isolation: User B registers and sees 0 scans in History
+    await page.goto('/register');
+    await page.getByLabel('Full Name').fill('Isolation User B');
+    await page.getByLabel('Email Address').fill(userB);
+    await page.getByLabel(/^Password$/i).fill('StrongPass!2026');
+    await page.getByRole('button', { name: 'Create Account' }).click();
+    await expect(page).toHaveURL(/\/dashboard/);
+
+    await page.goto('/history');
+    await expect(page.getByText(/No matching scans/i)).toBeVisible();
+  });
 });

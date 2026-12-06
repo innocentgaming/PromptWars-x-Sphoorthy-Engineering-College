@@ -5,18 +5,20 @@ interface PerfSample {
   fcpMs: number;
   lcpMs: number;
   cls: number;
+  tbtMs: number;
   domLoadedMs: number;
   jsTransferKb: number;
 }
 
 test.describe('Browser Core Web Vitals & Bundle Budgets', () => {
-  test('measures FCP, LCP, CLS, and JS transfer across key routes', async ({ page }) => {
+  test('measures FCP, LCP, CLS, TBT, and JS transfer across key routes', async ({ page }) => {
     test.setTimeout(60000);
 
-    // Install LCP & CLS observers before each navigation
+    // Install LCP, CLS, and TBT (longtask > 50ms) observers before each navigation
     await page.addInitScript(() => {
       (window as unknown as Record<string, number>).__lcpMs = 0;
       (window as unknown as Record<string, number>).__cls = 0;
+      (window as unknown as Record<string, number>).__tbtMs = 0;
       try {
         new PerformanceObserver((list) => {
           const entries = list.getEntries();
@@ -30,6 +32,13 @@ test.describe('Browser Core Web Vitals & Bundle Budgets', () => {
             }
           }
         }).observe({ type: 'layout-shift', buffered: true });
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            if (entry.duration > 50) {
+              (window as unknown as Record<string, number>).__tbtMs += entry.duration - 50;
+            }
+          }
+        }).observe({ type: 'longtask', buffered: true });
       } catch {
         // Ignore if unsupported
       }
@@ -50,6 +59,7 @@ test.describe('Browser Core Web Vitals & Bundle Budgets', () => {
           fcpMs: Math.round((paint?.startTime ?? 0) * 100) / 100,
           lcpMs: Math.round(((window as unknown as Record<string, number>).__lcpMs || paint?.startTime || 0) * 100) / 100,
           cls: Math.round(((window as unknown as Record<string, number>).__cls || 0) * 10000) / 10000,
+          tbtMs: Math.round(((window as unknown as Record<string, number>).__tbtMs || 0) * 100) / 100,
           domLoadedMs: Math.round((nav?.domContentLoadedEventEnd ?? 0) * 100) / 100,
           jsTransferKb: Math.round((jsBytes / 1024) * 100) / 100,
         };

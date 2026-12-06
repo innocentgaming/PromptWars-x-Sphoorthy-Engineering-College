@@ -16,6 +16,8 @@ import { NotFoundPage } from '../pages/NotFoundPage';
 import { ErrorAlert, PageLoading } from '../components/PageState';
 import type { ScanAnalysisResponse } from '../types/api';
 
+const AXE_JSDOM_OPTIONS = { rules: { 'color-contrast': { enabled: false } } };
+
 describe('ScamShield AI Components & Accessibility', () => {
   it('renders RiskBadge with non-color-only label and score', () => {
     render(<RiskBadge level="Critical" score={88} />);
@@ -41,7 +43,7 @@ describe('ScamShield AI Components & Accessibility', () => {
         </ToastProvider>
       </ThemeProvider>
     );
-    const results = await axe.run(container);
+    const results = await axe.run(container, AXE_JSDOM_OPTIONS);
     expect(results.violations).toEqual([]);
   });
 
@@ -59,7 +61,7 @@ describe('ScamShield AI Components & Accessibility', () => {
     );
     expect(screen.getByLabelText(/Email Address/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Password$/i)).toBeInTheDocument();
-    const results = await axe.run(container);
+    const results = await axe.run(container, AXE_JSDOM_OPTIONS);
     expect(results.violations).toEqual([]);
   });
 
@@ -67,7 +69,7 @@ describe('ScamShield AI Components & Accessibility', () => {
     const { container } = render(<AwarenessPage />);
     expect(screen.getAllByText(/1930/).length).toBeGreaterThan(0);
     expect(screen.getByText(/cybercrime\.gov\.in/)).toBeInTheDocument();
-    const results = await axe.run(container);
+    const results = await axe.run(container, AXE_JSDOM_OPTIONS);
     expect(results.violations).toEqual([]);
   });
 
@@ -79,7 +81,7 @@ describe('ScamShield AI Components & Accessibility', () => {
     );
     expect(screen.getByRole('tablist', { name: /Scanner analysis modes/i })).toBeInTheDocument();
     expect(screen.getAllByRole('tab')).toHaveLength(5);
-    const results = await axe.run(container);
+    const results = await axe.run(container, AXE_JSDOM_OPTIONS);
     expect(results.violations).toEqual([]);
   });
 
@@ -133,7 +135,7 @@ describe('ScamShield AI Components & Accessibility', () => {
     expect(screen.getByText(/Detected Critical Risk/i)).toBeInTheDocument();
     expect(screen.getByRole('progressbar', { name: /Risk score meter/i })).toHaveAttribute('aria-valuenow', '85');
     expect(screen.getAllByText(/1930/).length).toBeGreaterThan(0);
-    const results = await axe.run(container);
+    const results = await axe.run(container, AXE_JSDOM_OPTIONS);
     expect(results.violations).toEqual([]);
   });
 
@@ -147,7 +149,7 @@ describe('ScamShield AI Components & Accessibility', () => {
     );
     expect(screen.getByRole('alert')).toHaveTextContent('Sample alert');
     expect(screen.getByText('Page Not Found')).toBeInTheDocument();
-    const results = await axe.run(container);
+    const results = await axe.run(container, AXE_JSDOM_OPTIONS);
     expect(results.violations).toEqual([]);
   });
 });

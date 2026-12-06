@@ -47,6 +47,8 @@ def evaluate_split(
     fnr = float(fn / (fn + tp)) if (fn + tp) > 0 else 0.0
 
     cat_report = classification_report(true_cats, pred_cats, output_dict=True, zero_division=0)
+    cat_labels = sorted(set(true_cats) | set(pred_cats))
+    cat_cm = confusion_matrix(true_cats, pred_cats, labels=cat_labels).tolist()
 
     return {
         "split": split_name,
@@ -62,6 +64,9 @@ def evaluate_split(
             "confusion_matrix": {"tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)},
         },
         "category_accuracy": round(float(accuracy_score(true_cats, pred_cats)), 4),
+        "category_macro_f1": round(float(f1_score(true_cats, pred_cats, average="macro", zero_division=0)), 4),
+        "category_weighted_f1": round(float(f1_score(true_cats, pred_cats, average="weighted", zero_division=0)), 4),
+        "category_confusion_matrix": {"labels": cat_labels, "matrix": cat_cm},
         "per_category": {
             k: {
                 "precision": round(float(v["precision"]), 4),

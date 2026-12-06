@@ -52,6 +52,11 @@ TEMPLATES: dict[str, list[str]] = {
         "Customs has seized your international package containing valuables. Pay {amount} clearance penalty immediately to avoid arrest.",
         "Double your investment safely with AI algorithmic trading. Minimum deposit {amount}, zero risk, daily payouts at {url}.",
         "Your FASTag / toll account is blacklisted. Recharge {amount} immediately at {url} to avoid double toll penalty.",
+        "Your {org} telecom SIM will be deactivated tonight! Dial *401*{phone}# or transfer {amount} to reactivate immediately.",
+        "Marketplace buyer transferring {amount} advance: Scan this QR code and enter your UPI PIN to receive payment into your bank.",
+        "Pre-approved Mudra / business loan of {amount} without CIBIL! Pay {amount} insurance/file charge today to release funds.",
+        "Guaranteed stock market tips from SEBI-registered analyst: Double your capital in 3 sessions! Join paid Telegram VIP group.",
+        "Electricity disconnection alert: Pay pending bill to personal UPI ID {phone}@ybl within 1 hour or meter will be cut.",
     ],
     "fake_offer": [
         "CONGRATULATIONS! You are the lucky winner of a brand new iPhone 16 Pro and {amount} cash prize! Claim now at {url}.",
@@ -82,6 +87,10 @@ TEMPLATES: dict[str, list[str]] = {
         "If you do not cooperate with this legal notice within 3 hours, a warrant will be issued at your workplace.",
         "Please help! My account is locked abroad and I need {amount} wired right now, I'll pay you back double tomorrow.",
         "You must install this remote support app immediately so we can remove the virus detected on your computer.",
+        "I am a hacker who cloned your phone SIM and accessed your private data. Transfer {amount} in 2 hours or I drain your savings.",
+        "Urgent compliance audit: Do not verify by phone call, simply update the vendor payout bank account before 2 PM today.",
+        "Final Legal Summons: Failure to pay {amount} settlement within 3 hours will trigger immediate police arrest at your home.",
+        "Your colleague {person} had an accident and lost their wallet. Send {amount} urgently to the hospital attendant UPI.",
     ],
     "fake_job": [
         "Work from home part-time! Earn {amount} per day just by liking YouTube videos and rating hotels on Telegram. Message {phone} to start.",
