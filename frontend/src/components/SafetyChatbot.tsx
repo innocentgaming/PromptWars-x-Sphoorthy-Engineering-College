@@ -32,11 +32,19 @@ export function SafetyChatbot() {
   ]);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const toggleBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (open) {
-      inputRef.current?.focus();
-    }
+    if (!open) return;
+    inputRef.current?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        setTimeout(() => toggleBtnRef.current?.focus(), 0);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
   const sendMessage = async (textToSend: string) => {
@@ -81,9 +89,6 @@ export function SafetyChatbot() {
           id="scamshield-chatbot-dialog"
           role="dialog"
           aria-label="ScamShield AI Safety Assistant"
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') setOpen(false);
-          }}
           className="w-[min(92vw,380px)] h-[490px] surface-card rounded-2xl border border-[var(--border-subtle)] shadow-2xl flex flex-col overflow-hidden"
         >
           <header className="px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)] flex items-center justify-between">
@@ -195,6 +200,7 @@ export function SafetyChatbot() {
         </section>
       ) : (
         <button
+          ref={toggleBtnRef}
           type="button"
           onClick={() => setOpen(true)}
           aria-expanded={open}

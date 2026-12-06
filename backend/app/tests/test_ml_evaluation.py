@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -80,3 +81,18 @@ async def test_phishing_regression_and_adversarial_inputs() -> None:
     # Short message
     short_res = await run_detection_pipeline(scan_mode="text", content="Share OTP now", resolve_dns=False)
     assert short_res.score.risk_score >= 25
+
+
+def test_ml_inference_latency_budget() -> None:
+    clf = get_ml_classifier()
+    assert clf.warmup() is True
+    sample = "URGENT: Your SBI KYC is pending. Share your OTP at http://sbi-kyc-check.xyz immediately."
+    latencies_ms: list[float] = []
+    for _ in range(50):
+        t0 = time.perf_counter()
+        pred = clf.predict(sample)
+        latencies_ms.append((time.perf_counter() - t0) * 1000.0)
+        assert pred.available is True
+    latencies_ms.sort()
+    p95 = latencies_ms[int(0.95 * len(latencies_ms)) - 1]
+    assert p95 < 100.0, f"ML inference p95 latency {p95:.2f}ms exceeded 100ms budget"

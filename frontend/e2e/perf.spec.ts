@@ -6,6 +6,7 @@ interface PerfSample {
   lcpMs: number;
   cls: number;
   tbtMs: number;
+  inpMs: number;
   domLoadedMs: number;
   jsTransferKb: number;
 }
@@ -19,6 +20,7 @@ test.describe('Browser Core Web Vitals & Bundle Budgets', () => {
       (window as unknown as Record<string, number>).__lcpMs = 0;
       (window as unknown as Record<string, number>).__cls = 0;
       (window as unknown as Record<string, number>).__tbtMs = 0;
+      (window as unknown as Record<string, number>).__inpMs = 0;
       try {
         new PerformanceObserver((list) => {
           const entries = list.getEntries();
@@ -39,6 +41,13 @@ test.describe('Browser Core Web Vitals & Bundle Budgets', () => {
             }
           }
         }).observe({ type: 'longtask', buffered: true });
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries() as Array<PerformanceEntry & { interactionId?: number }>) {
+            if (entry.interactionId && entry.duration > (window as unknown as Record<string, number>).__inpMs) {
+              (window as unknown as Record<string, number>).__inpMs = entry.duration;
+            }
+          }
+        }).observe({ type: 'event', buffered: true, durationThreshold: 16 } as PerformanceObserverInit);
       } catch {
         // Ignore if unsupported
       }
@@ -60,6 +69,7 @@ test.describe('Browser Core Web Vitals & Bundle Budgets', () => {
           lcpMs: Math.round(((window as unknown as Record<string, number>).__lcpMs || paint?.startTime || 0) * 100) / 100,
           cls: Math.round(((window as unknown as Record<string, number>).__cls || 0) * 10000) / 10000,
           tbtMs: Math.round(((window as unknown as Record<string, number>).__tbtMs || 0) * 100) / 100,
+          inpMs: Math.round(((window as unknown as Record<string, number>).__inpMs || 0) * 100) / 100,
           domLoadedMs: Math.round((nav?.domContentLoadedEventEnd ?? 0) * 100) / 100,
           jsTransferKb: Math.round((jsBytes / 1024) * 100) / 100,
         };

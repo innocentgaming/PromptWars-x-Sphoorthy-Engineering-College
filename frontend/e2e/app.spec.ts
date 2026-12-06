@@ -274,7 +274,7 @@ test.describe('ScamShield AI Landing & E2E Flow', () => {
     await expect(page.getByText(/No matching scans/i)).toBeVisible();
   });
 
-  test('Try Live Demo (No Login) on landing page enters scanner and runs real 5-layer scan', async ({ page }) => {
+  test('Try Live Demo (No Login) on landing page enters scanner, runs scan, and tests AI Safety Assistant', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /Try Live Demo \(No Login\)/i }).click();
     await expect(page).toHaveURL(/\/scanner/, { timeout: 15000 });
@@ -282,5 +282,14 @@ test.describe('ScamShield AI Landing & E2E Flow', () => {
     await page.getByRole('button', { name: 'Analyze Now' }).click();
     await expect(page).toHaveURL(/\/analysis\//, { timeout: 15000 });
     await expect(page.getByText(/Detected Indicators & Evidence/i)).toBeVisible();
+
+    // Open AI Safety Assistant chatbot and verify real backend response + Escape close
+    await page.getByRole('button', { name: /AI Safety Assistant/i }).click();
+    await expect(page.getByRole('dialog', { name: /ScamShield AI Safety Assistant/i })).toBeVisible();
+    await page.getByLabel(/Ask ScamShield AI Safety Assistant/i).fill('What if I shared my OTP?');
+    await page.getByRole('button', { name: 'Send message' }).click();
+    await expect(page.getByText(/1930/).first()).toBeVisible({ timeout: 10000 });
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: /ScamShield AI Safety Assistant/i })).toBeHidden();
   });
 });
