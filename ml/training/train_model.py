@@ -18,6 +18,7 @@ from sklearn.calibration import CalibratedClassifierCV
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import FeatureUnion, Pipeline
+from sklearn.svm import LinearSVC
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import load_split  # noqa: E402
@@ -65,7 +66,14 @@ def train_and_save(ml_root: Path) -> dict[str, str]:
 
     category_pipeline = Pipeline([
         ("features", _build_features()),
-        ("clf", LogisticRegression(class_weight="balanced", C=1.5, max_iter=1000, random_state=42)),
+        (
+            "clf",
+            CalibratedClassifierCV(
+                estimator=LinearSVC(class_weight="balanced", C=1.0, random_state=42),
+                cv=5,
+                method="sigmoid",
+            ),
+        ),
     ])
     category_pipeline.fit(train_texts, train_cats)
 

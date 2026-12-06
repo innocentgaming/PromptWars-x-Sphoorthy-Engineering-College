@@ -153,3 +153,29 @@ async def test_async_ssrf_and_hidden_prompt_injection_isolation() -> None:
     assert res.prompt_injection_detected is True
     assert res.score.risk_score >= 70
     assert res.score.risk_level in ("High", "Critical")
+
+
+def test_dataset_pipeline_dedup_provenance_and_no_domain_leakage(tmp_path) -> None:
+    import csv
+    from ml.dataset_pipeline import build_merged_splits
+
+    p1 = tmp_path / "src1.csv"
+    with p1.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["text", "category", "is_scam"])
+        w.writeheader()
+        w.writerow({"text": "Verify OTP at http://evil-bank.xyz/a", "category": "phishing", "is_scam": 1})
+        w.writerow({"text": "Verify OTP at http://evil-bank.xyz/b", "category": "phishing", "is_scam": 1})
+        w.writerow({"text": "Verify OTP at http://evil-bank.xyz/a", "category": "phishing", "is_scam": 1})  # dup
+        w.writerow({"text": "bad", "category": "phishing", "is_scam": 1})  # too short -> invalid
+        w.writerow({"text": "Meeting tomorrow at 10am in Room 2", "category": "ham", "is_scam": 0})
+
+    train, val, test, report = build_merged_splits([(p1, "unit_src", "MIT")])
+    assert report.total_kept == 3
+    assert report.provenance[0].duplicates_removed == 1
+    assert report.provenance[0].invalid_rows_dropped == 1
+    assert report.class_distribution["legitimate"] == 1
+    # Same domain evil-bank.xyz must land in exactly one split (no domain leakage)
+    splits_with_evil = sum(
+        1 for split in (train, val, test) if any("evil-bank.xyz" in r.text for r in split)
+    )
+    assert splits_with_evil == 1
