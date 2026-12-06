@@ -1,0 +1,63 @@
+"""FastAPI application entrypoint for ScamShield AI."""
+
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from app.api import auth, dashboard, scans
+from app.core.config import get_settings
+from app.core.database import init_db
+from app.security.rate_limit import SecurityMiddleware
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    await init_db()
+    yield
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    app = FastAPI(
+        title=settings.APP_NAME,
+        version="1.0.0",
+        description="ScamShield AI — Intelligent Digital Scam Detection & Protection Platform",
+        docs_url="/docs" if settings.APP_ENV != "production" else None,
+        redoc_url="/redoc" if settings.APP_ENV != "production" else None,
+        lifespan=lifespan,
+    )
+
+    app.add_middleware(SecurityMiddleware)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins_list,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
+
+    @app.exception_handler(Exception)
+    async def safe_global_exception_handler(_: Request, __: Exception) -> JSONResponse:
+        # Never expose internal stack traces or secrets to clients
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content={"detail": "An unexpected internal error occurred. Please try again later."},
+        )
+
+    @app.get("/health", tags=["System"])
+    async def health_check() -> dict[str, str]:
+        return {"status": "healthy", "service": settings.APP_NAME}
+
+    prefix = settings.API_V1_PREFIX
+    app.include_router(auth.router, prefix=prefix)
+    app.include_router(scans.router, prefix=prefix)
+    app.include_router(dashboard.router, prefix=prefix)
+
+    return app
+
+
+app = create_app()
