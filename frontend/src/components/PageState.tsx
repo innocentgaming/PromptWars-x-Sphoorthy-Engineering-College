@@ -2,7 +2,7 @@ import { AlertCircle } from 'lucide-react';
 
 export function PageLoading({ label = 'Loading...' }: { label?: string }) {
   return (
-    <div className="space-y-4 py-4" aria-busy="true" aria-label={label}>
+    <div role="status" className="space-y-4 py-4" aria-busy="true" aria-label={label}>
       <div className="h-8 w-56 rounded-lg bg-[var(--bg-muted)] animate-pulse" />
       <div className="h-32 rounded-xl bg-[var(--bg-muted)] animate-pulse" />
     </div>

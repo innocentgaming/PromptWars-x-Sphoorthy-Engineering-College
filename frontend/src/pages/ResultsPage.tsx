@@ -147,7 +147,14 @@ export function ResultsPage() {
             {result.explanation.why_suspicious}
           </p>
           <div className="w-full max-w-md mx-auto md:mx-0 space-y-1">
-            <div className="h-2 w-full rounded-full bg-[var(--bg-muted)] overflow-hidden">
+            <div
+              role="progressbar"
+              aria-label="Risk score meter"
+              aria-valuenow={result.risk_score}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="h-2 w-full rounded-full bg-[var(--bg-muted)] overflow-hidden"
+            >
               <div
                 className={`h-full rounded-full ${
                   result.risk_level === 'Critical'
@@ -170,7 +177,11 @@ export function ResultsPage() {
 
       <div className="flex items-start gap-2.5 p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-xs text-[var(--text-secondary)]">
         <Info className="w-4 h-4 text-sky-500 shrink-0 mt-0.5" aria-hidden="true" />
-        <span>{result.score_disclaimer}</span>
+        <span>
+          {result.score_disclaimer}
+          {result.risk_level === 'Low' &&
+            ' Note: An absence of known malicious indicators never guarantees a website or message is completely safe.'}
+        </span>
       </div>
 
       {/* 2-Column Analysis & Safety Grid */}

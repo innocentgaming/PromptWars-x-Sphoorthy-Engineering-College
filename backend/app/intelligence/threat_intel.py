@@ -11,11 +11,20 @@ from __future__ import annotations
 import asyncio
 import base64
 from dataclasses import dataclass, field
+import time
 from typing import Any
 
 import httpx
 
 from app.core.config import get_settings
+
+_INTEL_CACHE_TTL_SECONDS = 60.0
+_INTEL_CACHE_MAX_ENTRIES = 256
+_intel_cache: dict[str, tuple[float, list[ThreatIntelResult]]] = {}
+
+
+def clear_threat_intel_cache() -> None:
+    _intel_cache.clear()
 
 
 @dataclass(frozen=True)
@@ -149,6 +158,15 @@ async def query_threat_intelligence(urls: list[str], safe_urls_only: bool = True
         ]
 
     target_url = urls[0]
+    now = time.monotonic()
+    cached = _intel_cache.get(target_url)
+    if cached and (now - cached[0]) < _INTEL_CACHE_TTL_SECONDS:
+        return cached[1]
+
     vt_task = check_virustotal_url(target_url, settings.VIRUSTOTAL_API_KEY, settings.THREAT_INTEL_TIMEOUT_SECONDS)
     gsb_task = check_google_safe_browsing(target_url, settings.GOOGLE_SAFE_BROWSING_API_KEY, settings.THREAT_INTEL_TIMEOUT_SECONDS)
-    return list(await asyncio.gather(vt_task, gsb_task))
+    results = list(await asyncio.gather(vt_task, gsb_task))
+    if len(_intel_cache) >= _INTEL_CACHE_MAX_ENTRIES:
+        _intel_cache.pop(next(iter(_intel_cache)))
+    _intel_cache[target_url] = (now, results)
+    return results

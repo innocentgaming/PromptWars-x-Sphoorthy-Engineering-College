@@ -7,10 +7,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
 
 from app.api import auth, dashboard, scans
 from app.core.config import get_settings
-from app.core.database import init_db
+from app.core.database import AsyncSessionLocal, init_db
 from app.security.rate_limit import SecurityMiddleware
 
 
@@ -50,7 +51,9 @@ def create_app() -> FastAPI:
 
     @app.get("/health", tags=["System"])
     async def health_check() -> dict[str, str]:
-        return {"status": "healthy", "service": settings.APP_NAME}
+        async with AsyncSessionLocal() as session:
+            await session.execute(text("SELECT 1"))
+        return {"status": "healthy", "database": "connected", "service": settings.APP_NAME}
 
     prefix = settings.API_V1_PREFIX
     app.include_router(auth.router, prefix=prefix)

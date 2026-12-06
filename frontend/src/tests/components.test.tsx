@@ -12,6 +12,8 @@ import { AuthPage } from '../pages/AuthPage';
 import { AwarenessPage } from '../pages/AwarenessPage';
 import { ScannerPage } from '../pages/ScannerPage';
 import { ResultsPage } from '../pages/ResultsPage';
+import { NotFoundPage } from '../pages/NotFoundPage';
+import { ErrorAlert, PageLoading } from '../components/PageState';
 import type { ScanAnalysisResponse } from '../types/api';
 
 describe('ScamShield AI Components & Accessibility', () => {
@@ -129,7 +131,22 @@ describe('ScamShield AI Components & Accessibility', () => {
       </MemoryRouter>
     );
     expect(screen.getByText(/Detected Critical Risk/i)).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: /Risk score meter/i })).toHaveAttribute('aria-valuenow', '85');
     expect(screen.getAllByText(/1930/).length).toBeGreaterThan(0);
+    const results = await axe.run(container);
+    expect(results.violations).toEqual([]);
+  });
+
+  it('NotFoundPage and PageState primitives have zero axe violations', async () => {
+    const { container } = render(
+      <MemoryRouter>
+        <PageLoading label="Loading test" />
+        <ErrorAlert message="Sample alert" />
+        <NotFoundPage />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Sample alert');
+    expect(screen.getByText('Page Not Found')).toBeInTheDocument();
     const results = await axe.run(container);
     expect(results.violations).toEqual([]);
   });

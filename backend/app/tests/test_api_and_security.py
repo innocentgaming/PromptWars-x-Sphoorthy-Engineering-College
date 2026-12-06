@@ -38,11 +38,13 @@ async def setup_db():
 async def test_auth_scan_history_idor_and_rbac() -> None:
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
-        # 1. Health check
+        # 1. Health check (DB readiness + security headers)
         h = await client.get("/health")
         assert h.status_code == 200
+        assert h.json()["database"] == "connected"
         assert h.headers.get("X-Content-Type-Options") == "nosniff"
         assert h.headers.get("X-Frame-Options") == "DENY"
+        assert h.headers.get("X-Permitted-Cross-Domain-Policies") == "none"
 
         # 2. Register first user (becomes admin)
         r1 = await client.post(
@@ -565,3 +567,26 @@ async def test_contact_verify_export_admin_user_toggle_and_account_delete() -> N
         assert d_acc.status_code == 200
         after = await client.get("/api/v1/auth/me", headers=usr_headers)
         assert after.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_threat_intel_ttl_cache_avoids_duplicate_external_calls() -> None:
+    from app.intelligence.threat_intel import ThreatIntelResult, clear_threat_intel_cache, query_threat_intelligence
+
+    clear_threat_intel_cache()
+    mock_vt = AsyncMock(
+        return_value=ThreatIntelResult(provider="virustotal", status="available", verdict="clean", details={})
+    )
+    mock_gsb = AsyncMock(
+        return_value=ThreatIntelResult(provider="google_safe_browsing", status="available", verdict="clean", details={})
+    )
+    with (
+        patch("app.intelligence.threat_intel.check_virustotal_url", new=mock_vt),
+        patch("app.intelligence.threat_intel.check_google_safe_browsing", new=mock_gsb),
+    ):
+        first = await query_threat_intelligence(["https://cached-example.com"])
+        second = await query_threat_intelligence(["https://cached-example.com"])
+        assert len(first) == 2 and len(second) == 2
+        assert mock_vt.await_count == 1
+        assert mock_gsb.await_count == 1
+    clear_threat_intel_cache()
