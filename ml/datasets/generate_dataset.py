@@ -109,6 +109,14 @@ TEMPLATES: dict[str, list[str]] = {
         "Your {org} SIP investment of {amount} was processed. View your statement on the official portal.",
         "GitHub / Cloud Alert: A new SSH key was added to your {org} account. If you added this key, safely ignore this notice.",
         "Production deploy window moved to 4:00 PM today. Please merge approved PRs before 3:30 PM.",
+        "Your refund of {amount} for order #{num} has been credited to your original payment method.",
+        "Booking confirmed: PNR #{num} for {person}. View your e-ticket inside the official {org} app.",
+        "Calendar Reminder: Design sync with {person} tomorrow at 10:30 AM in Room 4.",
+        "{org} Security Notice: Never click unverified links or share OTP, PIN, or CVV with callers claiming to be staff.",
+        "Delivery update: Your package #{num} is out for delivery today. Track live in the official {org} app.",
+        "Interview Invitation from {org}: Your technical round is scheduled for Friday at 2:00 PM via our official careers portal.",
+        "{org} Weekend Sale: Enjoy 15% off electronics in the official {org} store through Sunday.",
+        "Hi {person}, here is the slides link for today's workshop: https://bit.ly/team-slides-{num}",
     ],
 }
 
@@ -240,11 +248,12 @@ def build_dataset(output_dir: Path, samples_per_class: int = 110) -> dict[str, i
             writer.writerows(split_rows)
 
     stress_path = output_dir / "unseen_stress_test.csv"
-    with stress_path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=["text", "category", "is_scam"])
-        writer.writeheader()
-        for text, cat, lbl in UNSEEN_STRESS_SAMPLES:
-            writer.writerow({"text": text, "category": cat, "is_scam": lbl})
+    if not stress_path.exists():
+        with stress_path.open("w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=["text", "category", "is_scam"])
+            writer.writeheader()
+            for text, cat, lbl in UNSEEN_STRESS_SAMPLES:
+                writer.writerow({"text": text, "category": cat, "is_scam": lbl})
 
     return {
         "total": len(rows),

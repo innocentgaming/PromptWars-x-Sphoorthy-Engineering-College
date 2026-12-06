@@ -148,7 +148,7 @@ test.describe('ScamShield AI Landing & E2E Flow', () => {
 
     // 11. Dashboard live data & 12. Logout
     await page.goto('/dashboard');
-    await expect(page.getByText('Total Scans')).toBeVisible();
+    await expect(page.getByText('Total Scans').first()).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Risk Distribution' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Scam Categories' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Detection Trends' })).toBeVisible();
@@ -157,5 +157,46 @@ test.describe('ScamShield AI Landing & E2E Flow', () => {
     await expect(page).toHaveURL(/\/login/);
     await page.goto('/dashboard');
     await expect(page).toHaveURL(/\/login/);
+  });
+
+  test('verifies real-browser WCAG contrast, landmarks, and keyboard navigation in dark and light themes', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('main')).toBeVisible();
+    await expect(page.locator('h1')).toHaveCount(1);
+
+    // Keyboard-only Tab navigation reaches interactive elements
+    await page.keyboard.press('Tab');
+    const activeTag = await page.evaluate(() => document.activeElement?.tagName.toLowerCase());
+    expect(['a', 'button', 'input']).toContain(activeTag);
+
+    // Real computed CSS contrast helper (WCAG 2.2 relative luminance)
+    const checkPrimaryContrast = async () =>
+      page.evaluate(() => {
+        const parseRgb = (str: string) => {
+          const m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+          return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [0, 0, 0];
+        };
+        const lum = ([r, g, b]: number[]) => {
+          const a = [r, g, b].map((v) => {
+            const s = v / 255;
+            return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+          });
+          return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+        };
+        const h1 = document.querySelector('h1');
+        if (!h1) return 0;
+        const fg = parseRgb(getComputedStyle(h1).color);
+        const bg = parseRgb(getComputedStyle(document.body).backgroundColor);
+        const l1 = lum(fg);
+        const l2 = lum(bg);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      });
+
+    const darkRatio = await checkPrimaryContrast();
+    expect(darkRatio).toBeGreaterThanOrEqual(4.5);
+
+    await page.getByRole('button', { name: /Switch to light theme/i }).click();
+    const lightRatio = await checkPrimaryContrast();
+    expect(lightRatio).toBeGreaterThanOrEqual(4.5);
   });
 });

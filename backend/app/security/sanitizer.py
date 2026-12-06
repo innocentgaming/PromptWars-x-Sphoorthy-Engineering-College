@@ -28,7 +28,7 @@ def sanitize_text(raw: str | None, max_length: int = 20000) -> str:
     cleaned = "".join(ch for ch in cleaned if ch in ("\n", "\r", "\t") or ord(ch) >= 32)
     cleaned = cleaned[:max_length]
     # Strip all HTML/script tags safely
-    cleaned = bleach.clean(cleaned, tags=[], attributes={}, strip=True)
+    cleaned = str(bleach.clean(cleaned, tags=[], attributes={}, strip=True))
     return cleaned.strip()
 
 

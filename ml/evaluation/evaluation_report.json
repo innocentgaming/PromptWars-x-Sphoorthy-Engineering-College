@@ -11,7 +11,7 @@
       "f1_score": 1.0,
       "false_positive_rate": 0.0,
       "false_negative_rate": 0.0,
-      "brier_score": 0.0007,
+      "brier_score": 0.0006,
       "confusion_matrix": {
         "tn": 66,
         "fp": 0,
@@ -81,7 +81,7 @@
       "f1_score": 1.0,
       "false_positive_rate": 0.0,
       "false_negative_rate": 0.0,
-      "brier_score": 0.0006,
+      "brier_score": 0.0004,
       "confusion_matrix": {
         "tn": 66,
         "fp": 0,
@@ -145,16 +145,16 @@
     "split": "unseen_stress_test",
     "sample_count": 90,
     "binary_metrics": {
-      "accuracy": 0.9556,
-      "precision": 0.9459,
+      "accuracy": 1.0,
+      "precision": 1.0,
       "recall": 1.0,
-      "f1_score": 0.9722,
-      "false_positive_rate": 0.2,
+      "f1_score": 1.0,
+      "false_positive_rate": 0.0,
       "false_negative_rate": 0.0,
-      "brier_score": 0.0335,
+      "brier_score": 0.012,
       "confusion_matrix": {
-        "tn": 16,
-        "fp": 4,
+        "tn": 20,
+        "fp": 0,
         "fn": 0,
         "tp": 70
       }
@@ -180,27 +180,27 @@
         "support": 10
       },
       "financial_fraud": {
-        "precision": 0.6667,
+        "precision": 0.7273,
         "recall": 0.8,
-        "f1_score": 0.7273,
+        "f1_score": 0.7619,
         "support": 10
       },
       "impersonation": {
-        "precision": 0.9,
-        "recall": 0.9,
-        "f1_score": 0.9,
+        "precision": 0.9091,
+        "recall": 1.0,
+        "f1_score": 0.9524,
         "support": 10
       },
       "legitimate": {
-        "precision": 0.8333,
+        "precision": 0.8,
         "recall": 1.0,
-        "f1_score": 0.9091,
+        "f1_score": 0.8889,
         "support": 20
       },
       "phishing": {
         "precision": 1.0,
-        "recall": 0.6,
-        "f1_score": 0.75,
+        "recall": 0.5,
+        "f1_score": 0.6667,
         "support": 10
       },
       "social_engineering": {

@@ -70,6 +70,7 @@ class ScamMLClassifier:
                 top_categories={},
             )
 
+        assert self._binary_model is not None and self._category_model is not None
         bin_probs = self._binary_model.predict_proba([text])[0]
         classes = list(self._binary_model.classes_)
         scam_idx = classes.index(1) if 1 in classes else 1

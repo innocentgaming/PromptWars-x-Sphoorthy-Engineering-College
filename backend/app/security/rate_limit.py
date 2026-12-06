@@ -122,15 +122,26 @@ class RedisSlidingWindowRateLimiter:
     def reset(self) -> None:
         self._fallback.reset()
 
+    async def ping_async(self) -> bool:
+        try:
+            return bool(await self._redis.ping())
+        except Exception:
+            return False
+
 
 def _build_default_rate_limiter() -> SlidingWindowRateLimiter | RedisSlidingWindowRateLimiter:
     settings = get_settings()
     fallback = SlidingWindowRateLimiter()
     if settings.REDIS_URL:
         try:
-            import redis.asyncio as aioredis  # type: ignore[import-not-found]
+            import redis.asyncio as aioredis
 
-            client = aioredis.from_url(settings.REDIS_URL, decode_responses=True)
+            client = aioredis.from_url(
+                settings.REDIS_URL,
+                decode_responses=True,
+                socket_connect_timeout=1.5,
+                socket_timeout=1.5,
+            )
             return RedisSlidingWindowRateLimiter(client, fallback=fallback)
         except Exception as exc:
             log_security_event(

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 import tempfile
 from pathlib import Path
+from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -462,7 +464,7 @@ async def test_all_five_scanner_modes_return_real_detection_results() -> None:
         )
         headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
 
-        cases = [
+        cases: list[dict[str, Any]] = [
             {
                 "scan_mode": "text",
                 "content": "URGENT: Your SBI KYC is pending. Share your OTP at http://sbi-kyc.xyz/auth.",
@@ -779,3 +781,152 @@ async def test_redis_distributed_rate_limiter_multi_worker_and_fallback() -> Non
     ok1, _ = await resilient.check_async("auth:1.2.3.4", limit=1, window_seconds=60)
     ok2, _ = await resilient.check_async("auth:1.2.3.4", limit=1, window_seconds=60)
     assert ok1 is True and ok2 is False
+
+
+@pytest.mark.asyncio
+async def test_auth_and_dashboard_edge_branches() -> None:
+    import jwt as pyjwt
+    from datetime import datetime, timedelta, UTC
+    from app.core.config import get_settings
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        # Readiness & health checks
+        h = await client.get("/health")
+        assert h.status_code == 200 and h.json()["ml_models"] == "loaded"
+        r = await client.get("/ready")
+        assert r.status_code == 200 and r.json()["status"] == "ready"
+
+        # Register admin & duplicate 409
+        adm = await client.post(
+            "/api/v1/auth/register",
+            json={"email": "edge_adm@example.com", "full_name": "Edge Admin", "password": "StrongPassword!123"},
+        )
+        assert adm.status_code == 201
+        adm_headers = {"Authorization": f"Bearer {adm.json()['access_token']}"}
+        dup = await client.post(
+            "/api/v1/auth/register",
+            json={"email": "edge_adm@example.com", "full_name": "Dup", "password": "StrongPassword!123"},
+        )
+        assert dup.status_code == 409
+
+        # Register user, disable via admin, test 403 login
+        usr = await client.post(
+            "/api/v1/auth/register",
+            json={"email": "edge_usr@example.com", "full_name": "Edge User", "password": "StrongPassword!123"},
+        )
+        usr_id = usr.json()["user"]["id"]
+        usr_headers = {"Authorization": f"Bearer {usr.json()['access_token']}"}
+
+        # Malformed & expired JWT tokens
+        assert (await client.get("/api/v1/auth/me", headers={"Authorization": "Bearer not-a-jwt"})).status_code == 401
+        settings = get_settings()
+        expired_tok = pyjwt.encode(
+            {"sub": usr_id, "role": "user", "jti": "expired-jti", "exp": int((datetime.now(UTC) - timedelta(minutes=5)).timestamp())},
+            settings.JWT_SECRET_KEY,
+            algorithm=settings.JWT_ALGORITHM,
+        )
+        assert (await client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {expired_tok}"})).status_code == 401
+
+        # Wrong current password (400) & nonexistent session revoke (404)
+        bad_chg = await client.post(
+            "/api/v1/auth/change-password",
+            headers=usr_headers,
+            json={"current_password": "WrongPassword!1", "new_password": "NewStrongPassword!999"},
+        )
+        assert bad_chg.status_code == 400
+        assert (await client.delete("/api/v1/auth/sessions/nonexistent-id", headers=usr_headers)).status_code == 404
+
+        # Oversized request payload (413)
+        big_payload = {"scan_mode": "text", "content": "A" * (settings.MAX_REQUEST_SIZE_BYTES + 1024)}
+        assert (await client.post("/api/v1/scans", headers=usr_headers, json=big_payload)).status_code == 413
+
+        # Populate High/Critical scan for dashboard daily_trends threat count
+        await client.post(
+            "/api/v1/scans",
+            headers=usr_headers,
+            json={"scan_mode": "url", "url": "http://paypa1-verify.xyz/login"},
+        )
+        dash = await client.get("/api/v1/dashboard/stats", headers=usr_headers)
+        assert dash.status_code == 200
+        assert dash.json()["threats_detected"] >= 1
+        assert dash.json()["daily_trends"][0]["threats"] >= 1
+
+        # Admin unknown user toggle (404) & disable user -> login rejected (403)
+        assert (await client.patch("/api/v1/admin/users/missing-user", headers=adm_headers, json={"is_active": False})).status_code == 404
+        assert (await client.patch(f"/api/v1/admin/users/{usr_id}", headers=adm_headers, json={"is_active": False})).status_code == 200
+        disabled_login = await client.post(
+            "/api/v1/auth/login",
+            json={"email": "edge_usr@example.com", "password": "StrongPassword!123"},
+        )
+        assert disabled_login.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_real_redis_asyncio_tcp_integration() -> None:
+    import redis.asyncio as aioredis
+    from app.security.rate_limit import RedisSlidingWindowRateLimiter, SlidingWindowRateLimiter
+
+    shared_buckets: dict[str, list[float]] = {}
+
+    async def handle_resp(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        try:
+            while True:
+                line = await reader.readline()
+                if not line:
+                    break
+                if not line.startswith(b"*"):
+                    continue
+                argc = int(line[1:].strip())
+                args: list[str] = []
+                for _ in range(argc):
+                    len_line = await reader.readline()
+                    blen = int(len_line[1:].strip())
+                    data = await reader.readexactly(blen + 2)
+                    args.append(data[:-2].decode("utf-8"))
+                cmd = args[0].upper()
+                if cmd == "HELLO":
+                    writer.write(b"-ERR unknown command\r\n")
+                elif cmd == "PING":
+                    writer.write(b"+PONG\r\n")
+                elif cmd == "CLIENT":
+                    writer.write(b"+OK\r\n")
+                elif cmd == "EVAL":
+                    # EVAL script numkeys key now window limit member
+                    key = args[3]
+                    now = float(args[4])
+                    window = float(args[5])
+                    limit = int(args[6])
+                    bucket = [ts for ts in shared_buckets.get(key, []) if ts >= now - window]
+                    if len(bucket) >= limit:
+                        shared_buckets[key] = bucket
+                        writer.write(b"*2\r\n:0\r\n:3\r\n")
+                    else:
+                        bucket.append(now)
+                        shared_buckets[key] = bucket
+                        writer.write(b"*2\r\n:1\r\n:0\r\n")
+                else:
+                    writer.write(b"+OK\r\n")
+                await writer.drain()
+        except Exception:
+            pass
+        finally:
+            writer.close()
+
+    server = await asyncio.start_server(handle_resp, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    c1 = aioredis.from_url(f"redis://127.0.0.1:{port}/0", decode_responses=True, socket_timeout=1.5)
+    c2 = aioredis.from_url(f"redis://127.0.0.1:{port}/0", decode_responses=True, socket_timeout=1.5)
+    try:
+        lim1 = RedisSlidingWindowRateLimiter(c1, fallback=SlidingWindowRateLimiter())
+        lim2 = RedisSlidingWindowRateLimiter(c2, fallback=SlidingWindowRateLimiter())
+        assert await lim1.ping_async() is True
+        assert (await lim1.check_async("tcp:user:1", limit=2, window_seconds=60))[0] is True
+        assert (await lim2.check_async("tcp:user:1", limit=2, window_seconds=60))[0] is True
+        allowed, retry = await lim1.check_async("tcp:user:1", limit=2, window_seconds=60)
+        assert allowed is False and retry == 3
+    finally:
+        await c1.aclose()
+        await c2.aclose()
+        server.close()
+        await server.wait_closed()

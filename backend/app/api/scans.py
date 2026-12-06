@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import hashlib
 from datetime import datetime, timedelta, UTC
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
-from sqlalchemy import asc, desc, func, or_, select
+from sqlalchemy import ColumnElement, asc, desc, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -268,7 +269,7 @@ async def list_scans(
     count_query = select(func.count()).select_from(base_query.subquery())
     total = int((await db.execute(count_query)).scalar() or 0)
 
-    order_clause = desc(ScanRecord.created_at)
+    order_clause: ColumnElement[Any] = desc(ScanRecord.created_at)
     if sort_by == "date_asc":
         order_clause = asc(ScanRecord.created_at)
     elif sort_by == "risk_desc":

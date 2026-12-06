@@ -14,7 +14,7 @@ from app.api import auth, dashboard, scans
 from app.core.config import get_settings
 from app.core.database import AsyncSessionLocal, init_db
 from app.detection.ml_classifier import get_ml_classifier
-from app.security.rate_limit import SecurityMiddleware
+from app.security.rate_limit import SecurityMiddleware, rate_limiter
 
 
 @asynccontextmanager
@@ -69,10 +69,15 @@ def create_app() -> FastAPI:
         async with AsyncSessionLocal() as session:
             await session.execute(text("SELECT 1"))
         ml_ready = await asyncio.to_thread(get_ml_classifier().warmup)
+        redis_status = "not_configured"
+        if settings.REDIS_URL and hasattr(rate_limiter, "ping_async"):
+            redis_ok = await rate_limiter.ping_async()
+            redis_status = "connected" if redis_ok else "fallback_in_memory"
         return {
             "status": "ready" if ml_ready else "degraded",
             "database": "connected",
             "ml_models": "loaded" if ml_ready else "unavailable",
+            "rate_limiter_redis": redis_status,
         }
 
     prefix = settings.API_V1_PREFIX
