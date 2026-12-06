@@ -268,3 +268,26 @@ async def test_ssrf_dns_and_rate_limiter_branches() -> None:
     assert await rlim.ping_async() is True
     assert await rlim.ping_async() is False
     rlim.reset()
+
+
+@pytest.mark.asyncio
+async def test_cors_wildcard_guard_and_preflight_with_credentials() -> None:
+    from app.core.config import Settings
+    from app.main import create_app
+
+    with patch("app.main.get_settings", return_value=Settings(CORS_ORIGINS="*", CORS_ORIGIN_REGEX="")):
+        cors_app = create_app()
+        transport = ASGITransport(app=cors_app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            preflight = await client.options(
+                "/api/v1/auth/register",
+                headers={
+                    "Origin": "https://scamshield-ai-frontend-42jy.onrender.com",
+                    "Access-Control-Request-Method": "POST",
+                    "Access-Control-Request-Headers": "content-type",
+                },
+            )
+            assert preflight.status_code == 200
+            assert preflight.headers.get("access-control-allow-origin") == "https://scamshield-ai-frontend-42jy.onrender.com"
+            assert preflight.headers.get("access-control-allow-origin") != "*"
+            assert preflight.headers.get("access-control-allow-credentials") == "true"
