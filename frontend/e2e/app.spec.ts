@@ -79,7 +79,9 @@ test.describe('ScamShield AI Landing & E2E Flow', () => {
     // 3. Suspicious message scan + Beginner Mode + Trust Breakdown + JSON export + Feedback
     await page.getByRole('link', { name: 'AI Scanner', exact: true }).click();
     await expect(page).toHaveURL(/\/scanner/);
-    await page.getByRole('button', { name: 'Load Safe Synthetic Sample' }).click();
+    await page
+      .getByLabel('Message or Email Content')
+      .fill('URGENT: Your SBI netbanking account will be blocked today. Share your OTP at http://sbi-kyc-online.xyz/auth immediately.');
     await page.getByRole('button', { name: 'Analyze Now' }).click();
 
     await expect(page).toHaveURL(/\/analysis\//, { timeout: 15000 });
