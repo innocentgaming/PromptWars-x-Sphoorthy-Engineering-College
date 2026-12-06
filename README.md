@@ -58,7 +58,7 @@ Digital fraud—including phishing SMS, lookalike banking websites, spoofed emai
 | --- | --- |
 | **5 Specialized Scanner Modes + Demo Presets** | Dedicated workflows for **Text / SMS**, **Website URL**, **Suspicious Email** (sender, body, embedded links, SPF/DKIM/DMARC headers), **Fake Offer**, and **Social Engineering**, plus a 1-click **Load Demo Sample** button. |
 | **AI Safety Assistant Chatbot** | Floating accessible assistant (`SafetyChatbot` + `POST /api/v1/chat`) that runs the 5-layer pipeline on pasted messages/URLs and provides India **1930** & risk-score guidance. |
-| **1-Click Hackathon Demo Mode** | Instant isolated demo session button on `/login` & `/register` (`AuthPage.tsx`) for live evaluation. |
+| **1-Click Live Demo (No Login)** | **Try Live Demo (No Login)** button on `/` + `/demo` auto-entry route + **Hackathon Demo Mode** on `/login` & `/register` (`demoSession.ts`) for instant isolated sessions. |
 | **5-Pillar Scam DNA & Trust Breakdown** | Visualizes real signal weights across **Content**, **URL & Domain**, **Sender**, **Behavior**, and **Threat Intel** with percentage indicators. |
 | **Beginner Mode & Hindi (`EN \| हिंदी`) Support** | Accessible `aria-pressed` toggles explaining technical terms (`Punycode`, `SPF/DKIM`, `TLD`, `Prompt Injection`) in plain English plus a Hindi safety summary with **India 1930** & `cybercrime.gov.in`. |
 | **Side-by-Side Scan Comparison** | Select any two scans in Scan History to compare risk scores, categories, previews, and triggered indicators side by side. |
@@ -154,7 +154,7 @@ The Risk Scoring Engine (`backend/app/detection/scoring.py`) computes a determin
 
 | Category | Route | Page |
 | --- | --- | --- |
-| **Public** | `/` | Landing Page (interactive 3-tab scanner preview, dark/light theme) |
+| **Public** | `/`, `/demo` | Landing Page (interactive 3-tab preview, 1-click **Try Live Demo (No Login)**) & auto-demo entry |
 | **Public** | `/learn` | Searchable Scam Pattern Library (8 categories, checklists, quiz, India 1930) |
 | **Public** | `/about`, `/contact`, `/privacy`, `/terms`, `*` | About Us, Contact Us (backend-connected), Privacy Policy, Terms, 404 Page |
 | **Auth** | `/login`, `/register`, `/forgot-password`, `/verify-email` | Auth flows, password strength meter, visibility toggle |
@@ -322,7 +322,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run_all_checks.ps1
 - **ML Held-Out Evaluation (`90` unseen samples):** Binary F1 **`1.0000`**, FPR **`0.0000`**, Category Acc **`0.9444`** (`financial_fraud` recall `1.00`, `social_engineering` recall `0.90`, `phishing` recall `0.90`)
 - **Frontend `tsc -b`, Vite Build & ESLint:** `0` errors
 - **Frontend Vitest + `axe-core`:** **`18 / 18 Passed`** (`0` critical/serious accessibility violations)
-- **Playwright E2E + Core Web Vitals:** **`5 / 5 Passed`** (landing/mobile, 18+ user workflows, WCAG `>= 4.5:1` contrast, 5-route lab metrics + TBT)
+- **Playwright E2E + Core Web Vitals:** **`5 / 5 Passed`** in `e2e/app.spec.ts` (landing/mobile, 18+ user workflows, WCAG `>= 4.5:1` contrast, no-login Live Demo) + `e2e/perf.spec.ts` (5-route lab metrics + TBT)
 
 ---
 
