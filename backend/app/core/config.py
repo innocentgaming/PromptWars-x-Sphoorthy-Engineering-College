@@ -73,6 +73,12 @@ class Settings(BaseSettings):
             object.__setattr__(self, "DATABASE_URL", self.DATABASE_URL.replace("postgres://", "postgresql+asyncpg://", 1))
         elif self.DATABASE_URL.startswith("postgresql://"):
             object.__setattr__(self, "DATABASE_URL", self.DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://", 1))
+        if self.CORS_ORIGINS.strip() == "*" and not self.CORS_ORIGIN_REGEX:
+            object.__setattr__(
+                self,
+                "CORS_ORIGIN_REGEX",
+                r"^https://scamshield-ai-frontend(-[a-z0-9]+)?\.onrender\.com$",
+            )
         if self.APP_ENV.lower() == "production":
             if self.JWT_SECRET_KEY == _DEV_JWT_DEFAULT or "change_this" in self.JWT_SECRET_KEY.lower():
                 raise ValueError("Insecure JWT_SECRET_KEY is not allowed when APP_ENV=production")
@@ -82,7 +88,7 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+        return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip() and o.strip() != "*"]
 
 
 @lru_cache
