@@ -29,6 +29,7 @@ export function ResultsPage() {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [reportSubmitted, setReportSubmitted] = useState(false);
+  const [beginnerMode, setBeginnerMode] = useState(false);
 
   useEffect(() => {
     if (initial || !scanId) return;
@@ -94,6 +95,19 @@ export function ResultsPage() {
           <span>Back to Scanner</span>
         </Link>
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setBeginnerMode((v) => !v)}
+            aria-pressed={beginnerMode}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
+              beginnerMode
+                ? 'border-sky-500 bg-sky-500/15 text-sky-400'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-muted)]'
+            }`}
+          >
+            <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Beginner Mode: {beginnerMode ? 'On' : 'Off'}</span>
+          </button>
           <button
             type="button"
             onClick={handleCopy}
@@ -169,9 +183,85 @@ export function ResultsPage() {
               />
             </div>
           </div>
-          <p className="text-xs font-mono text-[var(--text-tertiary)]">
-            {new Date(result.analyzed_at).toLocaleString()} • MODE: {result.scan_mode.toUpperCase()}
+          <p className="text-xs font-mono text-[var(--text-tertiary)] break-all">
+            {new Date(result.analyzed_at).toLocaleString()} • MODE: {result.scan_mode.toUpperCase()} • SCAN ID: {result.scan_id}
           </p>
+        </div>
+      </section>
+
+      {beginnerMode && (
+        <section
+          aria-label="Beginner-friendly explanation"
+          className="surface-card rounded-xl p-5 border-sky-500/30 bg-sky-500/5 space-y-2.5"
+        >
+          <h2 className="text-sm font-bold text-sky-400 flex items-center gap-2">
+            <HelpCircle className="w-4 h-4" aria-hidden="true" />
+            <span>Plain-Language Guide</span>
+          </h2>
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            <strong>What the score means:</strong> A <strong>{result.risk_score}/100 ({result.risk_level})</strong> score
+            adds up warning signs found in the wording, links, and sender details. Higher scores mean more scam tactics
+            were matched—never share an OTP, PIN, or money if you feel pressured or unsure.
+          </p>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[var(--text-secondary)] pt-1">
+            <li><strong>Lookalike / Homograph URL:</strong> A fake web address spelled like a real bank or brand (for example, using <code>1</code> instead of <code>l</code>).</li>
+            <li><strong>SPF / DKIM Failure:</strong> Email security checks showing the sender address may be forged or spoofed.</li>
+            <li><strong>Suspicious TLD:</strong> Cheap or disposable web endings like <code>.xyz</code> or <code>.top</code> often abused in phishing.</li>
+            <li><strong>Prompt Injection:</strong> Hidden instructions inside a message trying to trick the AI into saying a scam is safe.</li>
+          </ul>
+        </section>
+      )}
+
+      {/* Trust Breakdown / Scam DNA */}
+      <section aria-label="Trust Breakdown" className="surface-card rounded-xl p-5 space-y-3">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+          Trust Breakdown (Scam DNA)
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {(() => {
+            const contentHits = result.indicators.filter(
+              (i) => i.layer === 'rule_engine' && !i.indicator_type.includes('sender') && !i.indicator_type.includes('spf') && !i.indicator_type.includes('dkim')
+            );
+            const urlHits = result.indicators.filter((i) => i.layer === 'url_analyzer');
+            const senderHits = result.indicators.filter(
+              (i) => i.indicator_type.includes('sender') || i.indicator_type.includes('spf') || i.indicator_type.includes('dkim') || i.indicator_type.includes('impersonation')
+            );
+            const intelFlagged = result.threat_intel.some((t) => t.verdict === 'malicious' || t.verdict === 'suspicious');
+            const intelAvail = result.threat_intel.some((t) => t.status === 'available');
+            const pillars = [
+              {
+                label: 'Content & Language',
+                status: contentHits.length > 0 ? `${contentHits.length} indicator(s)` : 'No rules triggered',
+                flagged: contentHits.length > 0,
+              },
+              {
+                label: 'URL & Domain',
+                status: urlHits.length > 0 ? `${urlHits.length} indicator(s)` : result.analyzed_urls.length > 0 ? 'Checked (0 flags)' : 'No URL provided',
+                flagged: urlHits.length > 0,
+              },
+              {
+                label: 'Sender & Identity',
+                status: senderHits.length > 0 ? `${senderHits.length} anomaly(s)` : 'No sender flags',
+                flagged: senderHits.length > 0,
+              },
+              {
+                label: 'External Threat Intel',
+                status: intelFlagged ? 'Malicious / Suspicious' : intelAvail ? 'Available (no match)' : 'Unavailable / Skipped',
+                flagged: intelFlagged,
+              },
+            ];
+            return pillars.map((p) => (
+              <div
+                key={p.label}
+                className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] space-y-1"
+              >
+                <div className="text-xs font-semibold text-[var(--text-secondary)]">{p.label}</div>
+                <div className={`text-xs font-bold ${p.flagged ? 'text-rose-500' : 'text-emerald-500'}`}>
+                  {p.status}
+                </div>
+              </div>
+            ));
+          })()}
         </div>
       </section>
 
