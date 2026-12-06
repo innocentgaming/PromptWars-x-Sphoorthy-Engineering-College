@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock, Shield } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock, Shield, Sparkles } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { api } from '../services/api';
 
@@ -55,6 +55,25 @@ export function AuthPage({ initialMode = 'login' }: { initialMode?: AuthMode }) 
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Request failed');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleHackathonDemo = async () => {
+    setError(null);
+    setInfo(null);
+    setSubmitting(true);
+    try {
+      const randBytes = new Uint8Array(12);
+      window.crypto.getRandomValues(randBytes);
+      const suffix = Array.from(randBytes, (b) => b.toString(16).padStart(2, '0')).join('');
+      const demoEmail = `judge_${Date.now()}_${suffix.slice(0, 6)}@demo.scamshield.local`;
+      const demoPassword = `Demo!${suffix}`;
+      await register(demoEmail, 'Hackathon Judge', demoPassword);
+      navigate('/scanner');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Demo session failed');
     } finally {
       setSubmitting(false);
     }
@@ -286,6 +305,18 @@ export function AuthPage({ initialMode = 'login' }: { initialMode?: AuthMode }) 
                       ? 'Send Reset Instructions'
                       : 'Verify Email'}
             </button>
+
+            {(mode === 'login' || mode === 'register') && (
+              <button
+                type="button"
+                onClick={handleHackathonDemo}
+                disabled={submitting}
+                className="w-full py-2.5 px-4 rounded-xl border border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/20 disabled:opacity-60 text-sky-400 font-semibold text-xs inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Hackathon Demo Mode (1-Click Isolated Session)</span>
+              </button>
+            )}
           </form>
 
           <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
